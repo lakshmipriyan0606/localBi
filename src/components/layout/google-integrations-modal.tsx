@@ -20,6 +20,8 @@ import { cn } from '@/lib/cn';
 import { browserClient } from '@/lib/http/browser-client';
 import { notify } from '@/lib/notify';
 import { useActiveBrand } from '@/providers/active-brand-context';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { dialogScaleVariants, backdropVariants, fadeInVariants } from '@/components/motion/motion-presets';
 
 export interface GoogleIntegrationsModalProps {
   open: boolean;
@@ -69,6 +71,7 @@ export function GoogleIntegrationsModal({
 }: GoogleIntegrationsModalProps) {
   const brandCtx = useActiveBrand();
   const activeBrand = brandCtx?.activeBrand;
+  const shouldReduceMotion = useReducedMotion();
 
   const [loading, setLoading] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -146,18 +149,30 @@ export function GoogleIntegrationsModal({
   const isSyncActive = latestSync?.status === 'RUNNING';
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Google Integrations and Sync Status"
-        className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden animate-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Modal Header */}
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="google-integrations-backdrop"
+          variants={backdropVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs"
+          onClick={onClose}
+        >
+          <motion.div
+            key="google-integrations-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Google Integrations and Sync Status"
+            variants={shouldReduceMotion ? fadeInVariants : dialogScaleVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-50/60">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-2xs">
@@ -359,15 +374,17 @@ export function GoogleIntegrationsModal({
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
-          >
-            Close
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+        </motion.div>
+      </motion.div>
+    )}
+  </AnimatePresence>
+);
 }

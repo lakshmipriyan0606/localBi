@@ -15,6 +15,8 @@ import {
   Search,
 } from 'lucide-react';
 import { extractErrorMessage } from '@/lib/notify';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { dialogScaleVariants, backdropVariants, fadeInVariants } from '@/components/motion/motion-presets';
 
 interface PublishModalProps {
   isOpen: boolean;
@@ -40,6 +42,7 @@ export function PublishModal({
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   const publishSteps = [
     { label: 'Validating templates & draft versions', icon: Layers },
@@ -120,9 +123,30 @@ export function PublishModal({
     : `/client/${tenantSlug}/website/preview?brandId=${brandId}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
-      <div className="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="publish-modal-backdrop"
+          variants={backdropVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs"
+          onClick={onClose}
+        >
+          <motion.div
+            key="publish-modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Publish Changes"
+            variants={shouldReduceMotion ? fadeInVariants : dialogScaleVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
           <div>
             <h3 className="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
@@ -293,10 +317,12 @@ export function PublishModal({
                   <span>Publish Website</span>
                 </>
               )}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+              </button>
+            </div>
+          )}
+        </motion.div>
+      </motion.div>
+    )}
+  </AnimatePresence>
+);
 }

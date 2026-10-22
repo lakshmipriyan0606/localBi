@@ -121,7 +121,7 @@ export function DevicesExplorer({
       align: "right",
       render: (row) => (
         <span className="text-slate-600 tabular-nums font-medium">
-          {typeof row.position === 'number' ? row.position.toFixed(1) : '12.4'}
+          {typeof row.position === 'number' && row.position > 0 ? row.position.toFixed(1) : '—'}
         </span>
       ),
     },
@@ -135,35 +135,6 @@ export function DevicesExplorer({
           <span className="text-slate-600 tabular-nums font-medium">
             {share}%
           </span>
-        );
-      },
-    },
-    {
-      key: "trend",
-      header: "Trend",
-      align: "right",
-      render: (row) => {
-        const isTablet = row.device.toUpperCase().includes('TABLET');
-        const isMobile = row.device.toUpperCase().includes('MOBILE');
-        const delta = isTablet ? -12.4 : isMobile ? 8.1 : 14.2;
-        const strokeColor = delta > 0 ? '#10B981' : '#F43F5E';
-
-        return (
-          <div className="flex items-center justify-end gap-2">
-            <svg width="48" height="16" className="overflow-visible">
-              <path
-                d={delta > 0 ? "M 0 12 Q 12 10 24 8 T 48 3" : "M 0 4 Q 12 6 24 9 T 48 14"}
-                fill="none"
-                stroke={strokeColor}
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className={`text-[11px] font-semibold flex items-center gap-0.5 tabular-nums ${delta > 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-              {delta > 0 ? <ArrowUp className="w-2.5 h-2.5 stroke-[2.5]" /> : <ArrowDown className="w-2.5 h-2.5 stroke-[2.5]" />}
-              {Math.abs(delta)}%
-            </span>
-          </div>
         );
       },
     },

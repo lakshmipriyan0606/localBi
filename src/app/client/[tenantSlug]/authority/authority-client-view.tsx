@@ -25,6 +25,9 @@ import {
   FollowState,
   BacklinkStatus,
 } from '@/modules/seo-authority/authority-types';
+import { motion, AnimatePresence } from 'motion/react';
+import { SPRING_LAYOUT, tabPanelVariants } from '@/components/motion/motion-presets';
+import { AnimatedSection } from '@/components/motion';
 
 interface SeoAuthorityClientViewProps {
   tenantSlug: string;
@@ -279,207 +282,245 @@ export function SeoAuthorityClientView({
   return (
     <div className="space-y-6">
       {/* ── Top Header and Context Controls ── */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-            SEO Authority Intelligence
-          </h1>
-          <p className="mt-1 text-xs text-slate-500">
-            Enterprise backlink intelligence, competitor referral gaps, and local business directory consistency
-          </p>
-        </div>
+      <AnimatedSection zone="header">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+              SEO Authority Intelligence
+            </h1>
+            <p className="mt-1 text-xs text-slate-500">
+              Enterprise backlink intelligence, competitor referral gaps, and local business directory consistency
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Brand Selector - Commented out per client feedback: Brand selection is handled globally via the top header. Uncomment if local selection is needed.
-          <select
-            value={selectedBrandId}
-            onChange={(e) => setSelectedBrandId(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
-          >
-            {brands.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
-          */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* WebSurface Selector */}
+            {brandSurfaces.length > 0 && (
+              <select
+                value={selectedSurfaceId}
+                onChange={(e) => setSelectedSurfaceId(e.target.value)}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+              >
+                {brandSurfaces.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.surfaceType === 'LOCALBI_SUBDOMAIN'
+                      ? `LocalBi Subdomain (${s.subdomain})`
+                      : `Original Site (${s.customDomain || s.originalUrl})`}
+                  </option>
+                ))}
+              </select>
+            )}
 
-          {/* WebSurface Selector */}
-          {brandSurfaces.length > 0 && (
-            <select
-              value={selectedSurfaceId}
-              onChange={(e) => setSelectedSurfaceId(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+            {/* Sync Trigger */}
+            <button
+              onClick={handleSync}
+              disabled={isSyncing}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50 transition"
             >
-              {brandSurfaces.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.surfaceType === 'LOCALBI_SUBDOMAIN'
-                    ? `LocalBi Subdomain (${s.subdomain})`
-                    : `Original Site (${s.customDomain || s.originalUrl})`}
-                </option>
-              ))}
-            </select>
-          )}
-
-          {/* Sync Trigger */}
-          <button
-            onClick={handleSync}
-            disabled={isSyncing}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50 transition"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-            {isSyncing ? 'Syncing...' : 'Sync Provider'}
-          </button>
+              <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+              {isSyncing ? 'Syncing...' : 'Sync Provider'}
+            </button>
+          </div>
         </div>
-      </div>
+      </AnimatedSection>
 
       {/* ── Main Navigation Tabs ── */}
       <div className="flex overflow-x-auto border-b border-slate-200 bg-white px-2 rounded-t-xl">
         <button
           onClick={() => setActiveTab('overview')}
-          className={`flex items-center gap-1.5 px-4 py-3 text-xs font-semibold border-b-2 transition whitespace-nowrap ${
+          className={`relative flex items-center gap-1.5 px-4 py-3 text-xs font-semibold transition whitespace-nowrap ${
             activeTab === 'overview'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'text-indigo-600'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Layers className="h-4 w-4" />
-          Overview
+          <span>Overview</span>
+          {activeTab === 'overview' && (
+            <motion.div
+              layoutId="active-authority-tab"
+              className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600"
+              transition={SPRING_LAYOUT}
+            />
+          )}
         </button>
 
         <button
           onClick={() => setActiveTab('backlinks')}
-          className={`flex items-center gap-1.5 px-4 py-3 text-xs font-semibold border-b-2 transition whitespace-nowrap ${
+          className={`relative flex items-center gap-1.5 px-4 py-3 text-xs font-semibold transition whitespace-nowrap ${
             activeTab === 'backlinks'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'text-indigo-600'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Link2 className="h-4 w-4" />
-          Backlinks ({overview?.backlinks.totalBacklinks || 0})
+          <span>Backlinks ({overview?.backlinks.totalBacklinks || 0})</span>
+          {activeTab === 'backlinks' && (
+            <motion.div
+              layoutId="active-authority-tab"
+              className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600"
+              transition={SPRING_LAYOUT}
+            />
+          )}
         </button>
 
         <button
           onClick={() => setActiveTab('domains')}
-          className={`flex items-center gap-1.5 px-4 py-3 text-xs font-semibold border-b-2 transition whitespace-nowrap ${
+          className={`relative flex items-center gap-1.5 px-4 py-3 text-xs font-semibold transition whitespace-nowrap ${
             activeTab === 'domains'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'text-indigo-600'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Globe2 className="h-4 w-4" />
-          Referring Domains ({overview?.backlinks.referringDomains || 0})
+          <span>Referring Domains ({overview?.backlinks.referringDomains || 0})</span>
+          {activeTab === 'domains' && (
+            <motion.div
+              layoutId="active-authority-tab"
+              className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600"
+              transition={SPRING_LAYOUT}
+            />
+          )}
         </button>
 
         <button
           onClick={() => setActiveTab('gaps')}
-          className={`flex items-center gap-1.5 px-4 py-3 text-xs font-semibold border-b-2 transition whitespace-nowrap ${
+          className={`relative flex items-center gap-1.5 px-4 py-3 text-xs font-semibold transition whitespace-nowrap ${
             activeTab === 'gaps'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'text-indigo-600'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Sparkles className="h-4 w-4 text-purple-600" />
-          Competitor Gaps ({gaps.length})
+          <span>Competitor Gaps ({gaps.length})</span>
+          {activeTab === 'gaps' && (
+            <motion.div
+              layoutId="active-authority-tab"
+              className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600"
+              transition={SPRING_LAYOUT}
+            />
+          )}
         </button>
 
         <button
           onClick={() => setActiveTab('citations')}
-          className={`flex items-center gap-1.5 px-4 py-3 text-xs font-semibold border-b-2 transition whitespace-nowrap ${
+          className={`relative flex items-center gap-1.5 px-4 py-3 text-xs font-semibold transition whitespace-nowrap ${
             activeTab === 'citations'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'text-indigo-600'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Building2 className="h-4 w-4 text-emerald-600" />
-          Citation Intelligence
+          <span>Citation Intelligence</span>
+          {activeTab === 'citations' && (
+            <motion.div
+              layoutId="active-authority-tab"
+              className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600"
+              transition={SPRING_LAYOUT}
+            />
+          )}
         </button>
 
         <button
           onClick={() => setActiveTab('opportunities')}
-          className={`flex items-center gap-1.5 px-4 py-3 text-xs font-semibold border-b-2 transition whitespace-nowrap ${
+          className={`relative flex items-center gap-1.5 px-4 py-3 text-xs font-semibold transition whitespace-nowrap ${
             activeTab === 'opportunities'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'text-indigo-600'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Sparkles className="h-4 w-4 text-amber-500" />
-          Opportunities
+          <span>Opportunities</span>
+          {activeTab === 'opportunities' && (
+            <motion.div
+              layoutId="active-authority-tab"
+              className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600"
+              transition={SPRING_LAYOUT}
+            />
+          )}
         </button>
       </div>
 
       {/* ── Active Tab Content ── */}
-      <div>
-        {activeTab === 'overview' && (
-          <AuthorityOverviewTab
-            overview={overview}
-            onTabChange={setActiveTab}
-            onSync={handleSync}
-            isSyncing={isSyncing}
-          />
-        )}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          variants={tabPanelVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+        >
+          {activeTab === 'overview' && (
+            <AuthorityOverviewTab
+              overview={overview}
+              onTabChange={setActiveTab}
+              onSync={handleSync}
+              isSyncing={isSyncing}
+            />
+          )}
 
-        {activeTab === 'backlinks' && (
-          <BacklinksTable
-            tenantSlug={tenantSlug}
-            items={backlinks}
-            totalCount={backlinksTotal}
-            page={backlinksPage}
-            limit={25}
-            onPageChange={setBacklinksPage}
-            onSearchChange={setBacklinksSearch}
-            onFollowStateChange={setBacklinksFollow}
-            onStatusChange={setBacklinksStatus}
-            loading={backlinksLoading}
-          />
-        )}
+          {activeTab === 'backlinks' && (
+            <BacklinksTable
+              tenantSlug={tenantSlug}
+              items={backlinks}
+              totalCount={backlinksTotal}
+              page={backlinksPage}
+              limit={25}
+              onPageChange={setBacklinksPage}
+              onSearchChange={setBacklinksSearch}
+              onFollowStateChange={setBacklinksFollow}
+              onStatusChange={setBacklinksStatus}
+              loading={backlinksLoading}
+            />
+          )}
 
-        {activeTab === 'domains' && (
-          <ReferringDomainsTable
-            items={domains}
-            totalCount={domainsTotal}
-            page={domainsPage}
-            limit={25}
-            onPageChange={setDomainsPage}
-            onSearchChange={setDomainsSearch}
-            loading={domainsLoading}
-          />
-        )}
+          {activeTab === 'domains' && (
+            <ReferringDomainsTable
+              items={domains}
+              totalCount={domainsTotal}
+              page={domainsPage}
+              limit={25}
+              onPageChange={setDomainsPage}
+              onSearchChange={setDomainsSearch}
+              loading={domainsLoading}
+            />
+          )}
 
-        {activeTab === 'gaps' && (
-          <CompetitorGapsView
-            tenantSlug={tenantSlug}
-            brandId={selectedBrandId}
-            webSurfaceId={selectedSurfaceId}
-            gaps={gaps}
-            loading={gapsLoading}
-            onOpportunityCreated={() => {
-              fetchOverview();
-              fetchGaps();
-            }}
-          />
-        )}
+          {activeTab === 'gaps' && (
+            <CompetitorGapsView
+              tenantSlug={tenantSlug}
+              brandId={selectedBrandId}
+              webSurfaceId={selectedSurfaceId}
+              gaps={gaps}
+              loading={gapsLoading}
+              onOpportunityCreated={() => {
+                fetchOverview();
+                fetchGaps();
+              }}
+            />
+          )}
 
-        {activeTab === 'citations' && (
-          <CitationsIntelligenceTab
-            tenantSlug={tenantSlug}
-            stores={brandStores.length > 0 ? brandStores : locations}
-            selectedStoreId={selectedStoreId}
-            onStoreChange={setSelectedStoreId}
-            citationData={citationData}
-            loading={citationLoading}
-          />
-        )}
+          {activeTab === 'citations' && (
+            <CitationsIntelligenceTab
+              tenantSlug={tenantSlug}
+              stores={brandStores.length > 0 ? brandStores : locations}
+              selectedStoreId={selectedStoreId}
+              onStoreChange={setSelectedStoreId}
+              citationData={citationData}
+              loading={citationLoading}
+            />
+          )}
 
-        {activeTab === 'opportunities' && (
-          <AuthorityOpportunitiesView
-            tenantSlug={tenantSlug}
-            opportunities={opportunities}
-            loading={opportunitiesLoading}
-            onRefresh={fetchOverview}
-          />
-        )}
-      </div>
+          {activeTab === 'opportunities' && (
+            <AuthorityOpportunitiesView
+              tenantSlug={tenantSlug}
+              opportunities={opportunities}
+              loading={opportunitiesLoading}
+              onRefresh={fetchOverview}
+            />
+          )}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

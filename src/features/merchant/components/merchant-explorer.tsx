@@ -1,6 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { AnimatedNumber, AnimatedSection } from '@/components/motion';
+import { SPRING_LAYOUT, tabPanelVariants } from '@/components/motion/motion-presets';
 import {
   ShoppingBag,
   Store,
@@ -241,184 +244,227 @@ export function MerchantExplorer({
   return (
     <div className="space-y-6">
       {/* Top Header & Brand Bar */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+      <AnimatedSection zone="header" className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="p-3 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl text-white shadow-md shadow-amber-500/20">
-            <ShoppingBag className="w-6 h-6" />
+          <div className="p-2.5 bg-amber-50 text-amber-700 border border-amber-200/80 rounded-xl shadow-2xs">
+            <ShoppingBag className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold text-slate-900 tracking-tight">
                 Google Merchant Center
               </h1>
-              <Badge className="bg-amber-100 text-amber-800 border-amber-200 text-xs font-semibold px-2 py-0.5">
+              <Badge variant="warning" className="text-xs font-semibold px-2 py-0.5">
                 Local Inventory Feed
               </Badge>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 mt-0.5">
               Synchronize catalog products, multi-store pricing, availability, and diagnostic issues with Google Shopping.
             </p>
           </div>
         </div>
 
-        {/* Brand Selector & Action Controls */}
+        {/* Action Controls */}
         <div className="flex items-center gap-3 w-full md:w-auto">
-          {/* Brand Selector - Commented out per client feedback: Brand selection is handled globally via the top header. Uncomment if local selection is needed.
-          {brands.length > 1 && (
-            <select
-              value={selectedBrandId}
-              onChange={(e) => setSelectedBrandId(e.target.value)}
-              className="text-xs border border-slate-200 rounded-lg px-3 py-2 bg-slate-50 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500"
-            >
-              {brands.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          )}
-          */}
-
           <Button
             onClick={handleSyncAll}
             disabled={syncing || !dashboard?.merchantAccountId}
-            className="text-xs bg-amber-600 hover:bg-amber-700 text-white font-medium px-4 py-2 rounded-lg flex items-center gap-2 shadow-sm transition-all"
+            className="text-xs bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-medium px-4 py-2 rounded-lg flex items-center gap-2 shadow-xs transition-all"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
             Sync All Products
           </Button>
         </div>
-      </div>
+      </AnimatedSection>
 
       {/* KPI Cards Row */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        <Card className="border border-slate-100 shadow-sm bg-gradient-to-b from-white to-slate-50/50">
-          <CardContent className="p-4">
-            <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider block">
-              Catalog Total
-            </span>
-            <div className="text-2xl font-black text-slate-900 mt-1">
-              {summary.totalCatalogProducts}
-            </div>
-            <span className="text-[10px] text-slate-400 mt-1 block">Active & Published</span>
-          </CardContent>
-        </Card>
+      <AnimatedSection zone="kpis" className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <motion.div
+          whileHover={{ y: -1.5 }}
+          whileTap={{ scale: 0.99 }}
+          className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all"
+        >
+          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
+            Catalog Total
+          </span>
+          <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
+            <AnimatedNumber value={summary.totalCatalogProducts} />
+          </div>
+          <span className="text-[10px] text-slate-400 mt-1 block">Active & Published</span>
+        </motion.div>
 
-        <Card className="border border-emerald-100 shadow-sm bg-gradient-to-b from-emerald-50/30 to-white">
-          <CardContent className="p-4">
-            <span className="text-[11px] font-medium text-emerald-700 uppercase tracking-wider block">
-              Approved
-            </span>
-            <div className="text-2xl font-black text-emerald-600 mt-1">
-              {summary.approvedProducts}
-            </div>
-            <span className="text-[10px] text-emerald-600/80 mt-1 block">
-              {summary.approvalRate}% of submitted
-            </span>
-          </CardContent>
-        </Card>
+        <motion.div
+          whileHover={{ y: -1.5 }}
+          whileTap={{ scale: 0.99 }}
+          className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all"
+        >
+          <span className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider block">
+            Approved
+          </span>
+          <div className="text-2xl font-bold text-emerald-600 mt-1 tabular-nums">
+            <AnimatedNumber value={summary.approvedProducts} />
+          </div>
+          <span className="text-[10px] text-emerald-600/80 mt-1 block">
+            {summary.approvalRate}% of submitted
+          </span>
+        </motion.div>
 
-        <Card className="border border-blue-100 shadow-sm bg-gradient-to-b from-blue-50/30 to-white">
-          <CardContent className="p-4">
-            <span className="text-[11px] font-medium text-blue-700 uppercase tracking-wider block">
-              Pending Sync
-            </span>
-            <div className="text-2xl font-black text-blue-600 mt-1">
-              {summary.pendingProducts}
-            </div>
-            <span className="text-[10px] text-blue-500 mt-1 block">Google processing</span>
-          </CardContent>
-        </Card>
+        <motion.div
+          whileHover={{ y: -1.5 }}
+          whileTap={{ scale: 0.99 }}
+          className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all"
+        >
+          <span className="text-[11px] font-semibold text-sky-700 uppercase tracking-wider block">
+            Pending Sync
+          </span>
+          <div className="text-2xl font-bold text-sky-600 mt-1 tabular-nums">
+            <AnimatedNumber value={summary.pendingProducts} />
+          </div>
+          <span className="text-[10px] text-sky-500 mt-1 block">Google processing</span>
+        </motion.div>
 
-        <Card className="border border-rose-100 shadow-sm bg-gradient-to-b from-rose-50/30 to-white">
-          <CardContent className="p-4">
-            <span className="text-[11px] font-medium text-rose-700 uppercase tracking-wider block">
-              Disapproved
-            </span>
-            <div className="text-2xl font-black text-rose-600 mt-1">
-              {summary.disapprovedProducts}
-            </div>
-            <span className="text-[10px] text-rose-500 mt-1 block">Policy or data errors</span>
-          </CardContent>
-        </Card>
+        <motion.div
+          whileHover={{ y: -1.5 }}
+          whileTap={{ scale: 0.99 }}
+          className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all"
+        >
+          <span className="text-[11px] font-semibold text-rose-700 uppercase tracking-wider block">
+            Disapproved
+          </span>
+          <div className="text-2xl font-bold text-rose-600 mt-1 tabular-nums">
+            <AnimatedNumber value={summary.disapprovedProducts} />
+          </div>
+          <span className="text-[10px] text-rose-500 mt-1 block">Policy or data errors</span>
+        </motion.div>
 
-        <Card className="border border-amber-100 shadow-sm bg-gradient-to-b from-amber-50/30 to-white">
-          <CardContent className="p-4">
-            <span className="text-[11px] font-medium text-amber-700 uppercase tracking-wider block">
-              Stores Linked
-            </span>
-            <div className="text-2xl font-black text-amber-700 mt-1">
-              {inventorySummary.participatingStores}
-            </div>
-            <span className="text-[10px] text-amber-600/80 mt-1 block">
-              {inventorySummary.syncedRecords} items synced
-            </span>
-          </CardContent>
-        </Card>
+        <motion.div
+          whileHover={{ y: -1.5 }}
+          whileTap={{ scale: 0.99 }}
+          className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all"
+        >
+          <span className="text-[11px] font-semibold text-amber-700 uppercase tracking-wider block">
+            Stores Linked
+          </span>
+          <div className="text-2xl font-bold text-amber-700 mt-1 tabular-nums">
+            <AnimatedNumber value={inventorySummary.participatingStores} />
+          </div>
+          <span className="text-[10px] text-amber-600/80 mt-1 block">
+            {inventorySummary.syncedRecords} items synced
+          </span>
+        </motion.div>
 
-        <Card className="border border-slate-100 shadow-sm bg-gradient-to-b from-white to-slate-50/50">
-          <CardContent className="p-4">
-            <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider block">
-              Active Issues
-            </span>
-            <div className="text-2xl font-black text-slate-800 mt-1">
-              {dashboard?.topIssues?.length || 0}
-            </div>
-            <span className="text-[10px] text-slate-400 mt-1 block">Actionable diagnostics</span>
-          </CardContent>
-        </Card>
-      </div>
+        <motion.div
+          whileHover={{ y: -1.5 }}
+          whileTap={{ scale: 0.99 }}
+          className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all"
+        >
+          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
+            Active Issues
+          </span>
+          <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
+            <AnimatedNumber value={dashboard?.topIssues?.length || 0} />
+          </div>
+          <span className="text-[10px] text-slate-400 mt-1 block">Actionable diagnostics</span>
+        </motion.div>
+      </AnimatedSection>
 
       {/* Main Tabbed Interface */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
         {/* Navigation Tabs */}
-        <div className="flex border-b border-slate-100 bg-slate-50/50 px-6 pt-3 gap-6">
-          <button
-            onClick={() => setActiveTab('products')}
-            className={`pb-3 text-xs font-semibold tracking-wide transition-all border-b-2 flex items-center gap-2 ${
-              activeTab === 'products'
-                ? 'border-amber-600 text-amber-700'
-                : 'border-transparent text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <ShoppingBag className="w-4 h-4" />
-            Product Feed ({summary.submittedProducts})
-          </button>
-          <button
-            onClick={() => setActiveTab('inventory')}
-            className={`pb-3 text-xs font-semibold tracking-wide transition-all border-b-2 flex items-center gap-2 ${
-              activeTab === 'inventory'
-                ? 'border-amber-600 text-amber-700'
-                : 'border-transparent text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <Store className="w-4 h-4" />
-            Store Local Inventory
-          </button>
-          <button
-            onClick={() => setActiveTab('diagnostics')}
-            className={`pb-3 text-xs font-semibold tracking-wide transition-all border-b-2 flex items-center gap-2 ${
-              activeTab === 'diagnostics'
-                ? 'border-amber-600 text-amber-700'
-                : 'border-transparent text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <AlertTriangle className="w-4 h-4" />
-            Diagnostics & Issues ({issues.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('settings')}
-            className={`pb-3 text-xs font-semibold tracking-wide transition-all border-b-2 flex items-center gap-2 ${
-              activeTab === 'settings'
-                ? 'border-amber-600 text-amber-700'
-                : 'border-transparent text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4" />
-            Merchant Account Settings
-          </button>
+        <div className="p-1 bg-slate-100/70 border-b border-slate-200/90">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth">
+            <button
+              onClick={() => setActiveTab('products')}
+              className={`relative flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                activeTab === 'products'
+                  ? 'text-indigo-700 font-bold'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+              }`}
+            >
+              {activeTab === 'products' && (
+                <motion.div
+                  layoutId="active-merchant-tab"
+                  className="absolute inset-0 rounded-lg bg-white shadow-xs border border-slate-200/90 pointer-events-none"
+                  transition={SPRING_LAYOUT}
+                />
+              )}
+              <ShoppingBag className="relative z-10 w-4 h-4 text-indigo-600" />
+              <span className="relative z-10">Product Feed</span>
+              <span className="relative z-10 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/60 font-mono font-bold">
+                {summary.submittedProducts}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('inventory')}
+              className={`relative flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                activeTab === 'inventory'
+                  ? 'text-indigo-700 font-bold'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+              }`}
+            >
+              {activeTab === 'inventory' && (
+                <motion.div
+                  layoutId="active-merchant-tab"
+                  className="absolute inset-0 rounded-lg bg-white shadow-xs border border-slate-200/90 pointer-events-none"
+                  transition={SPRING_LAYOUT}
+                />
+              )}
+              <Store className="relative z-10 w-4 h-4 text-indigo-600" />
+              <span className="relative z-10">Store Local Inventory</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('diagnostics')}
+              className={`relative flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                activeTab === 'diagnostics'
+                  ? 'text-indigo-700 font-bold'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+              }`}
+            >
+              {activeTab === 'diagnostics' && (
+                <motion.div
+                  layoutId="active-merchant-tab"
+                  className="absolute inset-0 rounded-lg bg-white shadow-xs border border-slate-200/90 pointer-events-none"
+                  transition={SPRING_LAYOUT}
+                />
+              )}
+              <AlertTriangle className="relative z-10 w-4 h-4 text-amber-600" />
+              <span className="relative z-10">Diagnostics & Issues</span>
+              <span className="relative z-10 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/60 font-mono font-bold">
+                {issues.length}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('settings')}
+              className={`relative flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                activeTab === 'settings'
+                  ? 'text-indigo-700 font-bold'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+              }`}
+            >
+              {activeTab === 'settings' && (
+                <motion.div
+                  layoutId="active-merchant-tab"
+                  className="absolute inset-0 rounded-lg bg-white shadow-xs border border-slate-200/90 pointer-events-none"
+                  transition={SPRING_LAYOUT}
+                />
+              )}
+              <ShieldCheck className="relative z-10 w-4 h-4 text-indigo-600" />
+              <span className="relative z-10">Configuration</span>
+            </button>
+          </div>
         </div>
 
+        {/* Tab Content Panes with AnimatePresence */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            variants={tabPanelVariants}
+            initial="initial"
+            animate="animate"
+          >
         {/* Tab 1: Products Feed */}
         {activeTab === 'products' && (
           <div className="p-6 space-y-4">
@@ -760,6 +806,8 @@ export function MerchantExplorer({
             </div>
           </div>
         )}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );

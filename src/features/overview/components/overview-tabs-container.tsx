@@ -3,10 +3,12 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Store, Search, BarChart3, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import { GbpSection } from './gbp-section';
 import { GscSection } from './gsc-section';
 import { WebAnalyticsSection } from './web-analytics-section';
 import type { OverviewDataDto } from '@/modules/overview/overview-service';
+import { SPRING_LAYOUT, tabPanelVariants } from '@/components/motion/motion-presets';
 
 export type OverviewTabId = 'gbp' | 'gsc' | 'web';
 
@@ -94,11 +96,11 @@ export function OverviewTabsContainer({
       badge: 'Local Presence',
       icon: Store,
       colorClass: {
-        active: 'bg-[#EBF7F2] text-[#065F46] border-[#A7F3D0] shadow-xs',
-        iconBg: 'bg-emerald-100 text-emerald-700',
+        active: 'bg-white text-slate-900 border-emerald-500 shadow-2xs ring-1 ring-emerald-500/20',
+        iconBg: 'bg-emerald-50 text-emerald-700',
         iconColor: 'text-emerald-700',
-        dotColor: 'bg-emerald-500',
-        borderActive: 'border-emerald-400',
+        dotColor: 'bg-emerald-600',
+        borderActive: 'border-emerald-500',
       },
     },
     {
@@ -109,11 +111,11 @@ export function OverviewTabsContainer({
       badge: 'Rankings & Queries',
       icon: Search,
       colorClass: {
-        active: 'bg-[#F1F3FB] text-[#3730A3] border-[#C7D2FE] shadow-xs',
-        iconBg: 'bg-indigo-100 text-indigo-700',
+        active: 'bg-white text-slate-900 border-indigo-500 shadow-2xs ring-1 ring-indigo-500/20',
+        iconBg: 'bg-indigo-50 text-indigo-700',
         iconColor: 'text-indigo-700',
-        dotColor: 'bg-indigo-500',
-        borderActive: 'border-indigo-400',
+        dotColor: 'bg-indigo-600',
+        borderActive: 'border-indigo-500',
       },
     },
     {
@@ -124,11 +126,11 @@ export function OverviewTabsContainer({
       badge: 'Storefronts & Map',
       icon: BarChart3,
       colorClass: {
-        active: 'bg-[#F0F7FD] text-[#0369A1] border-[#BAE6FD] shadow-xs',
-        iconBg: 'bg-sky-100 text-sky-700',
+        active: 'bg-white text-slate-900 border-sky-500 shadow-2xs ring-1 ring-sky-500/20',
+        iconBg: 'bg-sky-50 text-sky-700',
         iconColor: 'text-sky-700',
-        dotColor: 'bg-sky-500',
-        borderActive: 'border-sky-400',
+        dotColor: 'bg-sky-600',
+        borderActive: 'border-sky-500',
       },
     },
   ];
@@ -136,20 +138,20 @@ export function OverviewTabsContainer({
   return (
     <div className="space-y-3.5">
       {/* Tab Selector Navigation Bar (3 Distinct Channels) */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-2 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
-        <div className="flex items-center justify-between gap-2 px-2 py-1 mb-1.5 border-b border-slate-100/80">
+      <div className="bg-white rounded-xl border border-slate-200/90 p-2.5 shadow-xs">
+        <div className="flex items-center justify-between gap-2 px-2 py-1 mb-2 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <span className="text-[12px] font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Overview Channels:
             </span>
-            <span className="text-[11.5px] font-semibold text-slate-600">
+            <span className="text-[12px] font-medium text-slate-600">
               Select a channel to view its dedicated performance dashboard
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 hidden sm:flex">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 hidden sm:flex">
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
-            <span>Click any tab to switch view</span>
+            <span>Interactive channels</span>
           </div>
         </div>
 
@@ -169,15 +171,23 @@ export function OverviewTabsContainer({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleSelectTab(tab.id)}
-                className={`relative flex items-center gap-3 p-3 rounded-xl border text-left transition-all duration-150 cursor-pointer ${
+                className={`relative flex items-center gap-3 p-3 rounded-lg border text-left transition-colors duration-150 cursor-pointer overflow-hidden ${
                   isActive
-                    ? tab.colorClass.active
-                    : 'bg-slate-50/60 border-slate-200/60 text-slate-600 hover:bg-white hover:border-slate-300'
+                    ? 'border-indigo-500/80 text-slate-900 shadow-2xs'
+                    : 'bg-slate-50/70 border-slate-200/80 text-slate-600 hover:bg-white hover:border-slate-300'
                 }`}
               >
+                {isActive && (
+                  <motion.span
+                    layoutId="active-overview-tab"
+                    className="absolute inset-0 bg-white ring-1 ring-indigo-500/20 rounded-lg pointer-events-none"
+                    transition={SPRING_LAYOUT}
+                  />
+                )}
+
                 {/* Channel Icon */}
                 <div
-                  className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform ${
+                  className={`relative z-10 w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform ${
                     isActive ? tab.colorClass.iconBg : 'bg-white text-slate-500 shadow-xs border border-slate-200/60'
                   }`}
                 >
@@ -185,7 +195,7 @@ export function OverviewTabsContainer({
                 </div>
 
                 {/* Tab Label & Micro KPI */}
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 relative z-10">
                   <div className="flex items-center gap-1.5">
                     <span className="text-[13px] font-bold truncate leading-snug">
                       {tab.label}
@@ -205,19 +215,43 @@ export function OverviewTabsContainer({
       </div>
 
       {/* Dedicated Tab Content Display */}
-      <div className="animate-in fade-in duration-200">
+      <AnimatePresence mode="wait">
         {activeTab === 'gbp' && (
-          <GbpSection tenantSlug={tenantSlug} data={overviewData?.gbp} isConnected={isConnected} />
+          <motion.div
+            key="overview-tab-gbp"
+            variants={tabPanelVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
+            <GbpSection tenantSlug={tenantSlug} data={overviewData?.gbp} isConnected={isConnected} />
+          </motion.div>
         )}
 
         {activeTab === 'gsc' && (
-          <GscSection tenantSlug={tenantSlug} data={overviewData?.gsc} isConnected={isConnected} />
+          <motion.div
+            key="overview-tab-gsc"
+            variants={tabPanelVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
+            <GscSection tenantSlug={tenantSlug} data={overviewData?.gsc} isConnected={isConnected} />
+          </motion.div>
         )}
 
         {activeTab === 'web' && (
-          <WebAnalyticsSection tenantSlug={tenantSlug} data={overviewData?.web} isConnected={isConnected} />
+          <motion.div
+            key="overview-tab-web"
+            variants={tabPanelVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
+            <WebAnalyticsSection tenantSlug={tenantSlug} data={overviewData?.web} isConnected={isConnected} />
+          </motion.div>
         )}
-      </div>
+      </AnimatePresence>
     </div>
   );
 }

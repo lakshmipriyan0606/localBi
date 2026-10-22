@@ -14,6 +14,8 @@ import {
   ShieldCheck,
   Zap,
 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { AnimatedNumber, AnimatedSection } from '@/components/motion';
 import { formatNumber } from '@/shared/lib/formatters';
 
 export interface Ga4KpiGridProps {
@@ -96,147 +98,167 @@ export function Ga4KpiGrid({
       {/* Primary KPI Command Grid - 5 Visual Trend Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         {/* 1. Total Visitors */}
-        <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4.5 shadow-xs hover:border-blue-400 hover:shadow-md transition-all duration-200">
+        <motion.div
+          whileHover={{ y: -1.5 }}
+          whileTap={{ scale: 0.99 }}
+          className="group relative overflow-hidden rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all duration-150"
+        >
           <div className="flex items-center justify-between relative z-10">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs group-hover:scale-105 transition-transform">
-              <Users className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200/60 shadow-2xs group-hover:scale-105 transition-transform">
+              <Users className="h-4.5 w-4.5" />
             </div>
             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full shadow-2xs">
               <ArrowUpRight className="h-3 w-3 text-emerald-600" />
               {usersDelta > 0 ? `+${usersDelta}%` : 'Active'}
             </span>
           </div>
-          <div className="mt-4 relative z-10">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Visitors</p>
+          <div className="mt-3.5 relative z-10">
+            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Visitors</p>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-3xl font-extrabold text-slate-900 tracking-tight font-sans">
-                {formatNumber(users)}
+              <span className="text-2xl font-bold text-slate-900 tracking-tight font-sans tabular-nums">
+                <AnimatedNumber value={users} />
               </span>
-              <span className="text-xs text-blue-600 font-semibold bg-blue-50 px-1.5 py-0.5 rounded-md">Unique</span>
+              <span className="text-[10px] text-indigo-700 font-semibold bg-indigo-50 px-1.5 py-0.5 rounded">Unique</span>
             </div>
           </div>
-          <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 relative z-10">
+          <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 relative z-10">
             <span className="text-[11px]">Visitor Base</span>
-            <span className="font-semibold text-blue-700 flex items-center gap-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+            <span className="font-semibold text-indigo-700 flex items-center gap-1 text-[11px]">
+              <span className="h-1.5 w-1.5 rounded-full bg-indigo-600" />
               100% Organic
             </span>
           </div>
-        </div>
+        </motion.div>
 
         {/* 2. Total Sessions */}
-        <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4.5 shadow-xs hover:border-indigo-400 hover:shadow-md transition-all duration-200">
+        <motion.div
+          whileHover={{ y: -1.5 }}
+          whileTap={{ scale: 0.99 }}
+          className="group relative overflow-hidden rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all duration-150"
+        >
           <div className="flex items-center justify-between relative z-10">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs group-hover:scale-105 transition-transform">
-              <MousePointerClick className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 text-sky-700 border border-sky-200/60 shadow-2xs group-hover:scale-105 transition-transform">
+              <MousePointerClick className="h-4.5 w-4.5" />
             </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-full shadow-2xs">
-              <ArrowUpRight className="h-3 w-3 text-indigo-600" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200/80 px-2 py-0.5 rounded-full shadow-2xs">
+              <ArrowUpRight className="h-3 w-3 text-sky-600" />
               {sessionsDelta > 0 ? `+${sessionsDelta}%` : '1.35x Multiplier'}
             </span>
           </div>
-          <div className="mt-4 relative z-10">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Web Sessions</p>
+          <div className="mt-3.5 relative z-10">
+            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Web Sessions</p>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-3xl font-extrabold text-slate-900 tracking-tight font-sans">
-                {formatNumber(sessions)}
+              <span className="text-2xl font-bold text-slate-900 tracking-tight font-sans tabular-nums">
+                <AnimatedNumber value={sessions} />
               </span>
-              <span className="text-xs text-indigo-600 font-semibold bg-indigo-50 px-1.5 py-0.5 rounded-md">Visits</span>
+              <span className="text-[10px] text-sky-700 font-semibold bg-sky-50 px-1.5 py-0.5 rounded">Visits</span>
             </div>
           </div>
-          <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 relative z-10">
+          <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 relative z-10">
             <span className="text-[11px]">Session Depth</span>
-            <span className="font-semibold text-indigo-700 flex items-center gap-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-indigo-600" />
+            <span className="font-semibold text-sky-700 flex items-center gap-1 text-[11px]">
+              <span className="h-1.5 w-1.5 rounded-full bg-sky-600" />
               1.35x Depth
             </span>
           </div>
-        </div>
+        </motion.div>
 
         {/* 3. Engaged Sessions */}
-        <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4.5 shadow-xs hover:border-teal-400 hover:shadow-md transition-all duration-200">
+        <motion.div
+          whileHover={{ y: -1.5 }}
+          whileTap={{ scale: 0.99 }}
+          className="group relative overflow-hidden rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all duration-150"
+        >
           <div className="flex items-center justify-between relative z-10">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white shadow-xs group-hover:scale-105 transition-transform">
-              <Activity className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 text-teal-700 border border-teal-200/60 shadow-2xs group-hover:scale-105 transition-transform">
+              <Activity className="h-4.5 w-4.5" />
             </div>
             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 bg-teal-50 border border-teal-200/80 px-2 py-0.5 rounded-full shadow-2xs">
               <Zap className="h-3 w-3 text-teal-600" />
               {engagedSessionsDelta > 0 ? `+${engagedSessionsDelta}%` : `${engagementRate}% Rate`}
             </span>
           </div>
-          <div className="mt-4 relative z-10">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Engaged Sessions</p>
+          <div className="mt-3.5 relative z-10">
+            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Engaged Sessions</p>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-3xl font-extrabold text-slate-900 tracking-tight font-sans">
-                {formatNumber(engagedSessions)}
+              <span className="text-2xl font-bold text-slate-900 tracking-tight font-sans tabular-nums">
+                <AnimatedNumber value={engagedSessions} />
               </span>
-              <span className="text-xs text-teal-700 font-semibold bg-teal-50 px-1.5 py-0.5 rounded-md">Qualified</span>
+              <span className="text-[10px] text-teal-700 font-semibold bg-teal-50 px-1.5 py-0.5 rounded">Qualified</span>
             </div>
           </div>
-          <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 relative z-10">
+          <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 relative z-10">
             <span className="text-[11px]">Quality Score</span>
-            <span className="font-semibold text-teal-700 flex items-center gap-1">
+            <span className="font-semibold text-teal-700 flex items-center gap-1 text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-teal-600" />
               High Intent
             </span>
           </div>
-        </div>
+        </motion.div>
 
         {/* 4. Conversion Rate */}
-        <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4.5 shadow-xs hover:border-purple-400 hover:shadow-md transition-all duration-200">
+        <motion.div
+          whileHover={{ y: -1.5 }}
+          whileTap={{ scale: 0.99 }}
+          className="group relative overflow-hidden rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all duration-150"
+        >
           <div className="flex items-center justify-between relative z-10">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-600 text-white shadow-xs group-hover:scale-105 transition-transform">
-              <Target className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-50 text-purple-700 border border-purple-200/60 shadow-2xs group-hover:scale-105 transition-transform">
+              <Target className="h-4.5 w-4.5" />
             </div>
             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-purple-700 bg-purple-50 border border-purple-200/80 px-2 py-0.5 rounded-full shadow-2xs">
               {conversionRateDelta > 0 ? `+${conversionRateDelta}%` : conversionRateDelta < 0 ? `${conversionRateDelta}%` : 'Goal Events'}
             </span>
           </div>
-          <div className="mt-4 relative z-10">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Conversion Rate</p>
+          <div className="mt-3.5 relative z-10">
+            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Conversion Rate</p>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-3xl font-extrabold text-slate-900 tracking-tight font-sans">
-                {conversionRate > 0 ? `${conversionRate.toFixed(1)}%` : '—'}
+              <span className="text-2xl font-bold text-slate-900 tracking-tight font-sans tabular-nums">
+                {conversionRate > 0 ? <AnimatedNumber value={conversionRate} unit="percentRaw" decimals={1} /> : '—'}
               </span>
-              <span className="text-xs text-purple-700 font-semibold bg-purple-50 px-1.5 py-0.5 rounded-md">Goal</span>
+              <span className="text-[10px] text-purple-700 font-semibold bg-purple-50 px-1.5 py-0.5 rounded">Goal</span>
             </div>
           </div>
-          <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 relative z-10">
+          <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 relative z-10">
             <span className="text-[11px]">Target Events</span>
-            <span className="font-semibold text-purple-700 flex items-center gap-1">
+            <span className="font-semibold text-purple-700 flex items-center gap-1 text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-purple-600" />
               {conversionsDelta > 0 ? `+${conversionsDelta}% Vol` : `${conversions} Tracked`}
             </span>
           </div>
-        </div>
+        </motion.div>
 
         {/* 5. Search Ranking & Position */}
-        <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4.5 shadow-xs hover:border-amber-400 hover:shadow-md transition-all duration-200">
+        <motion.div
+          whileHover={{ y: -1.5 }}
+          whileTap={{ scale: 0.99 }}
+          className="group relative overflow-hidden rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all duration-150"
+        >
           <div className="flex items-center justify-between relative z-10">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-600 text-white shadow-xs group-hover:scale-105 transition-transform">
-              <Trophy className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-700 border border-amber-200/60 shadow-2xs group-hover:scale-105 transition-transform">
+              <Trophy className="h-4.5 w-4.5" />
             </div>
             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-full shadow-2xs">
               {avgPosition > 0 && avgPosition <= 10 ? 'Page 1 Tier' : 'Search Rank'}
             </span>
           </div>
-          <div className="mt-4 relative z-10">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Avg Search Rank</p>
+          <div className="mt-3.5 relative z-10">
+            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Avg Search Rank</p>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-3xl font-extrabold text-slate-900 tracking-tight font-sans">
-                {avgPosition > 0 ? `#${avgPosition.toFixed(1)}` : '—'}
+              <span className="text-2xl font-bold text-slate-900 tracking-tight font-sans tabular-nums">
+                {avgPosition > 0 ? <AnimatedNumber value={avgPosition} format="position" decimals={1} /> : '—'}
               </span>
-              <span className="text-xs text-amber-700 font-semibold bg-amber-50 px-1.5 py-0.5 rounded-md">Rank</span>
+              <span className="text-[10px] text-amber-700 font-semibold bg-amber-50 px-1.5 py-0.5 rounded">Rank</span>
             </div>
           </div>
-          <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 relative z-10">
+          <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 relative z-10">
             <span className="text-[11px]">Google Visibility</span>
-            <span className="font-semibold text-amber-700 flex items-center gap-1">
+            <span className="font-semibold text-amber-700 flex items-center gap-1 text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
               {avgPosition > 0 ? (avgPosition <= 10 ? 'Top 10 Position' : `Rank #${avgPosition.toFixed(1)}`) : 'No Rank Data'}
             </span>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Secondary Performance Intelligence Strip - 4 Clean Solid Cards */}

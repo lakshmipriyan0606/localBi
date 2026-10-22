@@ -156,31 +156,7 @@ export function CountriesExplorer({
         );
       },
     },
-    {
-      key: "trend",
-      header: "Trend",
-      align: "right",
-      render: (_row, idx) => {
-        const delta = idx === 0 ? 14.2 : idx === 1 ? 10.1 : idx === 2 ? 8.4 : 5.2;
-        return (
-          <div className="flex items-center justify-end gap-2">
-            <svg width="48" height="16" className="overflow-visible">
-              <path
-                d="M 0 12 Q 12 10 24 8 T 48 3"
-                fill="none"
-                stroke="#10B981"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className="text-[11px] font-semibold text-emerald-600 flex items-center gap-0.5 tabular-nums">
-              <ArrowUp className="w-2.5 h-2.5 stroke-[2.5]" />
-              {delta}%
-            </span>
-          </div>
-        );
-      },
-    },
+
     {
       key: "actions",
       header: "",

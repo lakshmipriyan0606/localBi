@@ -73,65 +73,53 @@ export function ClientHero({
 
   return (
     <>
-      <div className="relative overflow-hidden rounded-2xl border border-indigo-100/60 bg-gradient-to-br from-[#FAFAFF] to-[#F5F5FA] p-4 shadow-sm">
-        {/* Decorative blurred blobs */}
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-indigo-500/5 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/4 w-48 h-48 rounded-full bg-purple-500/5 blur-3xl pointer-events-none" />
-
-        <div className="relative flex items-center justify-between gap-4 z-10">
+      <div className="rounded-xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Left: Brand info & status badges */}
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center flex-shrink-0 shadow-sm shadow-indigo-200">
-              <Building2 className="h-6 w-6 text-white drop-shadow-sm" />
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+            <div className="h-10 w-10 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-center flex-shrink-0 shadow-2xs">
+              <Building2 className="h-5 w-5 text-slate-700" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-[22px] font-bold text-slate-900 tracking-tight leading-none truncate">
+                <h1 className="text-[20px] font-bold text-slate-900 tracking-tight leading-tight truncate">
                   {displayName}
                 </h1>
-                <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
               </div>
-              <p className="text-[12px] text-slate-500 mt-1">
+              <p className="text-[12.5px] text-slate-500 mt-0.5 leading-normal">
                 {brandTagline}
               </p>
 
-              <div className="flex items-center gap-2.5 mt-2 flex-wrap">
+              <div className="flex items-center gap-2 mt-2 flex-wrap">
                 {/* 1. Honest Integration / Readiness Status Badge */}
                 {effectiveReadiness === 'ready' ? (
-                  <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 rounded-full px-2 py-0.5">
-                    <CheckCircle2 className="h-3 w-3" /> Live Data &amp; Synced
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-800 bg-emerald-50 border border-emerald-200/70 rounded-md px-2 py-0.5">
+                    <CheckCircle2 className="h-3 w-3 text-emerald-600" /> Live Data &amp; Synced
                   </span>
                 ) : effectiveReadiness === 'syncing' ? (
-                  <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/70 rounded-full px-2 py-0.5">
-                    <RefreshCw className="h-3 w-3 animate-spin" /> Synchronizing...
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-indigo-800 bg-indigo-50 border border-indigo-200/70 rounded-md px-2 py-0.5">
+                    <RefreshCw className="h-3 w-3 animate-spin text-indigo-600" /> Synchronizing...
                   </span>
                 ) : effectiveReadiness === 'pending_sync' ? (
-                  <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-amber-700 bg-amber-50 border border-amber-200/70 rounded-full px-2 py-0.5">
-                    <Clock className="h-3 w-3" /> Sync Pending
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200/70 rounded-md px-2 py-0.5">
+                    <Clock className="h-3 w-3 text-amber-600" /> Sync Pending
                   </span>
                 ) : effectiveReadiness === 'not_configured' ? (
-                  <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-amber-700 bg-amber-50 border border-amber-200/70 rounded-full px-2 py-0.5">
-                    <AlertCircle className="h-3 w-3" /> Integration Pending
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200/70 rounded-md px-2 py-0.5">
+                    <AlertCircle className="h-3 w-3 text-amber-600" /> Integration Pending
                   </span>
                 ) : effectiveReadiness === 'no_data' ? (
-                  <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 rounded-full px-2 py-0.5">
-                    <Clock className="h-3 w-3" /> No Data in Period
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-700 bg-slate-100 border border-slate-200 rounded-md px-2 py-0.5">
+                    <Clock className="h-3 w-3 text-slate-500" /> No Data in Period
                   </span>
                 ) : (
-                  <span className="relative inline-flex items-center gap-1 text-[10.5px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/70 rounded-full px-2 py-0.5">
-                    <span className="absolute -top-0.5 -left-0.5 w-2 h-2 rounded-full bg-indigo-400 animate-ping opacity-60" />
-                    <Plug className="h-3 w-3" /> Connect Google
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-700 bg-slate-100 border border-slate-200 rounded-md px-2 py-0.5">
+                    <Plug className="h-3 w-3 text-slate-500" /> Connect Google
                   </span>
                 )}
 
-                {/* 2. Live Data indicator */}
-                <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
-                  <Clock className="h-3 w-3 text-slate-400" />
-                  {effectiveReadiness === 'ready' ? 'Live Data' : 'No Live Data'}
-                </span>
-
-                {/* 3. Accurate Location Count */}
-                <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                {/* 2. Accurate Location Count */}
+                <span className="inline-flex items-center gap-1 text-[11.5px] text-slate-500 font-medium">
                   <MapPin className="h-3 w-3 text-slate-400" />
                   {gbpLocationsCount > 0
                     ? `${gbpLocationsCount} Google location${gbpLocationsCount !== 1 ? 's' : ''}`
@@ -140,9 +128,9 @@ export function ClientHero({
                     : '0 Google locations'}
                 </span>
 
-                {/* 4. Search Categories */}
+                {/* 3. Search Categories */}
                 {categoriesCount > 0 && (
-                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                  <span className="inline-flex items-center gap-1 text-[11.5px] text-slate-500 font-medium">
                     <Tag className="h-3 w-3 text-slate-400" /> {categoriesCount} search categories
                   </span>
                 )}
@@ -157,7 +145,7 @@ export function ClientHero({
               <button
                 type="button"
                 onClick={() => setExportOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[12px] font-semibold shadow-xs transition-colors bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold shadow-2xs transition-colors bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer"
                 title="Export performance report as CSV or printable document"
               >
                 <Download className="h-3.5 w-3.5" />
@@ -166,17 +154,17 @@ export function ClientHero({
 
               {/* Visibility Growth or Data Status Badge */}
               {effectiveReadiness === 'ready' && typeof growthPercent === 'number' && growthPercent > 0 ? (
-                <div className="bg-emerald-50/90 border border-emerald-200/80 rounded-xl px-3 py-1.5 text-center min-w-[90px]">
+                <div className="bg-emerald-50 border border-emerald-200/80 rounded-lg px-3 py-1.5 text-center min-w-[90px]">
                   <div className="flex items-center justify-center gap-1">
                     <TrendingUp className="h-3.5 w-3.5 text-emerald-600 stroke-[2.5]" />
-                    <span className="text-[15px] font-bold text-emerald-700">+{growthPercent}%</span>
+                    <span className="text-[14px] font-bold text-emerald-700 tabular-nums">+{growthPercent}%</span>
                   </div>
-                  <span className="text-[9.5px] text-emerald-600 font-semibold block leading-none mt-0.5">
+                  <span className="text-[10px] text-emerald-600 font-medium block leading-none mt-0.5">
                     Visibility Growth
                   </span>
                 </div>
               ) : (
-                <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5 text-center min-w-[90px]">
+                <div className="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-1.5 text-center min-w-[90px]">
                   <div className="flex items-center justify-center gap-1">
                     <span
                       className={`text-[13px] font-bold ${
@@ -184,7 +172,7 @@ export function ClientHero({
                           ? 'text-emerald-700'
                           : effectiveReadiness === 'syncing'
                           ? 'text-indigo-600'
-                          : 'text-slate-400'
+                          : 'text-slate-500'
                       }`}
                     >
                       {effectiveReadiness === 'ready'
@@ -195,7 +183,7 @@ export function ClientHero({
                     </span>
                   </div>
                   <span
-                    className={`text-[9.5px] font-semibold block leading-none mt-0.5 ${
+                    className={`text-[10px] font-medium block leading-none mt-0.5 ${
                       effectiveReadiness === 'ready' ? 'text-slate-500' : 'text-slate-400'
                     }`}
                   >

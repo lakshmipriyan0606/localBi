@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { SPRING_LAYOUT, tabPanelVariants } from '@/components/motion/motion-presets';
 import {
   LayoutDashboard,
   TrendingUp,
@@ -105,8 +107,8 @@ export function Ga4TabbedView({
   return (
     <div className="space-y-6">
       {/* Modern Executive Navigation Tabs Bar */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-1.5 shadow-sm backdrop-blur-md">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth">
+      <div className="rounded-xl border border-slate-200/90 bg-slate-100/70 p-1 shadow-2xs backdrop-blur-md">
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -115,24 +117,31 @@ export function Ga4TabbedView({
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`group flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex-shrink-0 ${
+                className={`relative group flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer flex-shrink-0 ${
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-xs font-bold'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'text-indigo-700 font-bold'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
                 }`}
               >
+                {isActive && (
+                  <motion.div
+                    layoutId="active-ga4-tab"
+                    className="absolute inset-0 rounded-lg bg-white shadow-xs border border-slate-200/90 pointer-events-none"
+                    transition={SPRING_LAYOUT}
+                  />
+                )}
                 <Icon
-                  className={`h-4 w-4 transition-transform group-hover:scale-110 ${
-                    isActive ? 'text-white' : 'text-slate-400 group-hover:text-indigo-600'
+                  className={`relative z-10 h-4 w-4 transition-colors ${
+                    isActive ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-600'
                   }`}
                 />
-                <span>{tab.label}</span>
+                <span className="relative z-10">{tab.label}</span>
                 {tab.badge && (
                   <span
-                    className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold transition-colors ${
+                    className={`relative z-10 text-[10px] font-mono px-1.5 py-0.5 rounded-full font-bold transition-colors ${
                       isActive
-                        ? 'bg-white/25 text-white'
-                        : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200 group-hover:text-slate-800'
+                        ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/60'
+                        : 'bg-slate-200/60 text-slate-500 group-hover:bg-slate-200 group-hover:text-slate-800'
                     }`}
                   >
                     {tab.badge}
@@ -144,57 +153,45 @@ export function Ga4TabbedView({
         </div>
       </div>
 
-      {/* Tab Panels: Each Section is 100% Dedicated & Separate */}
-      <div className="transition-all duration-300">
-        {/* TAB 1: EXECUTIVE KPIS ONLY */}
-        {activeTab === 'overview' && (
-          <div className="space-y-6 animate-in fade-in-50 duration-200">
+      {/* Tab Panels with AnimatePresence cross-fade */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          variants={tabPanelVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="space-y-6"
+        >
+          {activeTab === 'overview' && (
             <Ga4KpiGrid {...kpi} hasRealData={hasRealData} />
-          </div>
-        )}
+          )}
 
-        {/* TAB 2: GA4 TRAFFIC TRENDS ONLY */}
-        {activeTab === 'trends' && (
-          <div className="space-y-6 animate-in fade-in-50 duration-200">
+          {activeTab === 'trends' && (
             <Ga4TrendChart data={trend} hasRealData={hasRealData} />
-          </div>
-        )}
+          )}
 
-        {/* TAB 3: TRAFFIC ACQUISITION CHANNELS ONLY */}
-        {activeTab === 'channels' && (
-          <div className="space-y-6 animate-in fade-in-50 duration-200">
+          {activeTab === 'channels' && (
             <Ga4ChannelsTable channels={channels} hasRealData={hasRealData} />
-          </div>
-        )}
+          )}
 
-        {/* TAB 4: DEVICE HARDWARE & CONNECTED SOURCES ONLY */}
-        {activeTab === 'devices' && (
-          <div className="space-y-6 animate-in fade-in-50 duration-200">
+          {activeTab === 'devices' && (
             <Ga4DevicesCard tenantSlug={tenantSlug} devices={devices} hasRealData={hasRealData} />
-          </div>
-        )}
+          )}
 
-        {/* TAB 5: LANDING PAGES & CONTENT ONLY */}
-        {activeTab === 'pages' && (
-          <div className="space-y-6 animate-in fade-in-50 duration-200">
+          {activeTab === 'pages' && (
             <Ga4PagesTable pages={pages} hasRealData={hasRealData} />
-          </div>
-        )}
+          )}
 
-        {/* TAB 6: SEARCH KEYWORDS ONLY */}
-        {activeTab === 'queries' && (
-          <div className="space-y-6 animate-in fade-in-50 duration-200">
+          {activeTab === 'queries' && (
             <Ga4QueriesTable queries={queries} hasRealData={hasRealData} />
-          </div>
-        )}
+          )}
 
-        {/* TAB 7: AUDIENCE & GEOGRAPHY ONLY */}
-        {activeTab === 'geography' && (
-          <div className="space-y-6 animate-in fade-in-50 duration-200">
+          {activeTab === 'geography' && (
             <Ga4CountriesCard countries={countries} hasRealData={hasRealData} />
-          </div>
-        )}
-      </div>
+          )}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

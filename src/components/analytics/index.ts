@@ -11,3 +11,4 @@ export * from './analytics-page-shell';
 export * from './analytics-empty-state';
 export * from './analytics-skeletons';
 export * from './data-table';
+export * from './enterprise-kpi-card';

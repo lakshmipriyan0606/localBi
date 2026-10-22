@@ -41,6 +41,47 @@ export function formatPosition(value: number | null | undefined, decimals = 1): 
 }
 
 /**
+ * Format search rank with '#' prefix per v3 specification.
+ * e.g. 10.1 → "#10.1"
+ */
+export function formatRankPosition(value: number | null | undefined, decimals = 1): string {
+  if (value == null) return '—';
+  return `#${value.toFixed(decimals)}`;
+}
+
+/**
+ * Format average position movement with inverse semantic delta.
+ * Lower position is better (closer to #1).
+ * e.g. 11.5 → 10.1: "+1.4 pos" (favorable)
+ * e.g. 8.9 → 10.1: "−1.2 pos" (unfavorable)
+ */
+export function formatRankDelta(
+  current: number | null | undefined,
+  previous: number | null | undefined
+): {
+  text: string;
+  deltaText: string;
+  isPositive: boolean;
+  isFavorable: boolean;
+  isZero: boolean;
+} {
+  if (current == null || previous == null || previous <= 0) {
+    return { text: 'No baseline', deltaText: 'No baseline', isPositive: false, isFavorable: false, isZero: false };
+  }
+
+  const diff = previous - current; // positive diff means rank improved towards #1
+  const isZero = Math.abs(diff) < 0.05;
+  if (isZero) {
+    return { text: '0.0 pos', deltaText: '0.0 pos', isPositive: false, isFavorable: false, isZero: true };
+  }
+
+  const isFavorable = diff > 0;
+  const sign = diff > 0 ? '+' : '';
+  const text = `${sign}${diff.toFixed(1)} pos`;
+  return { text, deltaText: text, isPositive: diff > 0, isFavorable, isZero: false };
+}
+
+/**
  * Format a growth delta percentage for display.
  * Returns object with formatted string and sign for conditional styling.
  *

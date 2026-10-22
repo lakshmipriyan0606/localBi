@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { StandardChartTooltip } from './chart-tooltip';
 import { AnalyticsFormatters } from '@/shared/analytics/formatters';
+import { useReducedMotion } from 'motion/react';
 
 export interface AreaSeriesConfig {
   key: string;
@@ -46,10 +47,12 @@ export function AreaTrendChart({
   showLegend = false,
   className,
 }: AreaTrendChartProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <div className={className} style={{ width: '100%', height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
           <defs>
             {series.map((s, index) => {
               const color = s.color || DEFAULT_AREA_COLORS[index % DEFAULT_AREA_COLORS.length];
@@ -81,6 +84,7 @@ export function AreaTrendChart({
             axisLine={false}
             tick={{ fill: '#64748B', fontSize: 11 }}
             tickFormatter={yAxisFormatter}
+            width={44}
             dx={-4}
           />
           <Tooltip
@@ -112,8 +116,8 @@ export function AreaTrendChart({
                 strokeWidth={2}
                 fillOpacity={1}
                 fill={`url(#${gradientId})`}
-                isAnimationActive={true}
-                animationDuration={350}
+                isAnimationActive={!shouldReduceMotion}
+                animationDuration={shouldReduceMotion ? 0 : 350}
               />
             );
           })}

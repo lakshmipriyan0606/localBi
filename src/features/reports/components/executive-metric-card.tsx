@@ -1,8 +1,10 @@
 'use client';
 
+import { motion } from 'motion/react';
 import { ArrowUpRight, ArrowDownRight, Minus, Info } from 'lucide-react';
 import { MetricComparisonResult } from '@/modules/reporting/comparison-engine';
 import { MetricSource } from '@/modules/reporting/metric-registry';
+import { AnimatedNumber, NumberUnit } from '@/components/motion/animated-number';
 
 interface ExecutiveMetricCardProps {
   label: string;
@@ -40,16 +42,18 @@ export function ExecutiveMetricCard({
     border: 'border-slate-200',
   };
 
-  const formatValue = (val: number): string => {
-    if (format === 'percent') return `${val}%`;
-    if (format === 'rating') return `${val.toFixed(1)} ★`;
-    if (format === 'position') return val > 0 ? `#${val.toFixed(1)}` : 'N/A';
-    if (format === 'duration') return `${val}m`;
-    return val.toLocaleString();
+  const getAnimatedUnit = (): NumberUnit => {
+    if (format === 'percent') return 'percentRaw';
+    if (format === 'position') return 'position';
+    return 'number';
   };
 
   return (
-    <div className="flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs transition-all hover:border-slate-300 hover:shadow-sm">
+    <motion.div
+      whileHover={{ y: -1.5 }}
+      whileTap={{ scale: 0.99 }}
+      className="flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs transition-all hover:border-slate-300 hover:shadow-sm"
+    >
       {/* Header: Label & Source Badge */}
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider truncate" title={label}>
@@ -64,15 +68,25 @@ export function ExecutiveMetricCard({
 
       {/* Main Metric Value */}
       <div className="my-2">
-        <div className="text-2xl font-extrabold tracking-tight text-slate-900">
-          {formatValue(metric.currentValue)}
+        <div className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+          {format === 'rating' ? (
+            <span>{metric.currentValue.toFixed(1)} ★</span>
+          ) : format === 'duration' ? (
+            <span>{metric.currentValue}m</span>
+          ) : (
+            <AnimatedNumber
+              value={metric.currentValue}
+              unit={getAnimatedUnit()}
+              decimals={format === 'position' || format === 'percent' ? 1 : 0}
+            />
+          )}
           {unit && <span className="ml-1 text-sm font-semibold text-slate-500">{unit}</span>}
         </div>
       </div>
 
       {/* Footer: Comparison Trend & Baseline description */}
       <div className="flex items-center justify-between gap-1 pt-2 border-t border-slate-100 text-xs">
-        <div className="flex items-center gap-1 font-medium">
+        <div className="flex items-center gap-1 font-medium tabular-nums">
           {metric.trend === 'UP' && (
             <span className="flex items-center text-emerald-600">
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -113,6 +127,6 @@ export function ExecutiveMetricCard({
           </span>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

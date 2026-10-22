@@ -534,9 +534,11 @@ describe('Section 5 — Google Search Console (GSC): Comprehensive End-to-End Ve
   // ───────────────────────────────────────────────────────────────────────────
   describe('16. Regression Verification: Sections 1–4 Integrity', () => {
     it('verifies that active brand switching and tenant resolution function normally', async () => {
-      const tenant = await prisma.tenant.findUnique({
-        where: { id: tenantId },
-        include: { brands: true, locations: true },
+      const tenant = await TenantContextService.withTenantContext(prisma, tenantId, async (tx) => {
+        return tx.tenant.findUnique({
+          where: { id: tenantId },
+          include: { brands: true, locations: true },
+        });
       });
 
       expect(tenant).not.toBeNull();

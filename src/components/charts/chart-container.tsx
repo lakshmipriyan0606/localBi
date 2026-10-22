@@ -5,6 +5,8 @@ import { RefreshCw, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { ChartSkeleton } from '@/components/analytics/analytics-skeletons';
 import { ChartEmptyState } from './chart-empty-state';
+import { motion, AnimatePresence } from 'motion/react';
+import { fadeInVariants } from '@/components/motion/motion-presets';
 
 export interface ChartContainerProps {
   title: string;
@@ -90,37 +92,71 @@ export function ChartContainer({
 
       {/* Content Area */}
       <div className={cn('relative w-full mt-3', heightClass)}>
-        {isLoading ? (
-          <ChartSkeleton heightClass={heightClass} className="border-0 shadow-none p-0" />
-        ) : isError ? (
-          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center rounded-xl bg-rose-50/50 border border-dashed border-rose-200">
-            <AlertCircle className="w-8 h-8 text-rose-500 mb-2" />
-            <h4 className="text-xs font-bold text-rose-900">Failed to render chart</h4>
-            <p className="text-[11px] text-rose-600 mt-1 max-w-sm">
-              {errorMessage || 'An error occurred while preparing timeseries visual data.'}
-            </p>
-            {onRetry && (
-              <button
-                type="button"
-                onClick={onRetry}
-                className="mt-3 px-3 py-1 text-xs font-semibold bg-rose-600 text-white rounded-md hover:bg-rose-700"
-              >
-                Retry
-              </button>
-            )}
-          </div>
-        ) : isEmpty ? (
-          <ChartEmptyState
-            title={emptyTitle || 'No timeseries data'}
-            message={emptyMessage || 'No data recorded for this dimension during the chosen window.'}
-            heightClass={heightClass}
-            className="border-0 bg-transparent"
-          />
-        ) : (
-          <div className={cn('w-full h-full', isRefreshing && 'opacity-70 transition-opacity')}>
-            {children}
-          </div>
-        )}
+        <AnimatePresence mode="wait">
+          {isLoading ? (
+            <motion.div
+              key="chart-loading"
+              variants={fadeInVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="w-full h-full"
+            >
+              <ChartSkeleton heightClass={heightClass} className="border-0 shadow-none p-0" />
+            </motion.div>
+          ) : isError ? (
+            <motion.div
+              key="chart-error"
+              variants={fadeInVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="w-full h-full flex flex-col items-center justify-center p-6 text-center rounded-xl bg-rose-50/50 border border-dashed border-rose-200"
+            >
+              <AlertCircle className="w-8 h-8 text-rose-500 mb-2" />
+              <h4 className="text-xs font-bold text-rose-900">Failed to render chart</h4>
+              <p className="text-[11px] text-rose-600 mt-1 max-w-sm">
+                {errorMessage || 'An error occurred while preparing timeseries visual data.'}
+              </p>
+              {onRetry && (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="mt-3 px-3 py-1 text-xs font-semibold bg-rose-600 text-white rounded-md hover:bg-rose-700"
+                >
+                  Retry
+                </button>
+              )}
+            </motion.div>
+          ) : isEmpty ? (
+            <motion.div
+              key="chart-empty"
+              variants={fadeInVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="w-full h-full"
+            >
+              <ChartEmptyState
+                title={emptyTitle || 'No timeseries data'}
+                message={emptyMessage || 'No data recorded for this dimension during the chosen window.'}
+                heightClass={heightClass}
+                className="border-0 bg-transparent"
+              />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="chart-content"
+              variants={fadeInVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className={cn('w-full h-full', isRefreshing && 'opacity-70 transition-opacity')}
+            >
+              {children}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

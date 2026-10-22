@@ -5,6 +5,7 @@ import { MapPin, Plug, ArrowRight } from 'lucide-react';
 import { DashboardSection } from './dashboard-section';
 import { DashboardMetricCard } from './dashboard-metric-card';
 import type { OverviewDataDto } from '@/modules/overview/overview-service';
+import { AnimatedSection } from '@/components/motion/animated-section';
 
 interface GbpSectionProps {
   tenantSlug: string;
@@ -140,7 +141,7 @@ export function GbpSection({ tenantSlug, data, isConnected = false }: GbpSection
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <AnimatedSection zone="kpis" className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
           {gbpCards.map((card) => (
             <DashboardMetricCard
               key={card.key}
@@ -153,7 +154,7 @@ export function GbpSection({ tenantSlug, data, isConnected = false }: GbpSection
               seed={card.seed}
             />
           ))}
-        </div>
+        </AnimatedSection>
       )}
     </DashboardSection>
   );

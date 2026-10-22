@@ -129,20 +129,20 @@ export function SitemapsView({ tenantSlug, propertyUrl }: SitemapsViewProps) {
     <div className="space-y-6 font-sans">
       {/* ── Top Google Search Console URL Inspection Search Bar ── */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex-1 max-w-2xl rounded-full border border-[#dadce0] bg-white hover:border-[#bdc1c6] focus-within:shadow-md transition-all px-4 py-2 flex items-center gap-3">
-          <Search className="w-4 h-4 text-[#5f6368] shrink-0" />
+        <div className="flex-1 max-w-2xl rounded-lg border border-slate-200/90 bg-white hover:border-slate-300 focus-within:ring-2 focus-within:ring-indigo-500/20 focus-within:border-indigo-500 shadow-2xs transition-all px-3.5 py-1.5 flex items-center gap-2.5">
+          <Search className="w-4 h-4 text-slate-400 shrink-0" />
           <form onSubmit={handleInspectUrl} className="flex-1 flex items-center gap-2">
             <input
               type="text"
               placeholder={`Inspect any URL in "${propertyUrl}"`}
               value={inspectUrlInput}
               onChange={(e) => setInspectUrlInput(e.target.value)}
-              className="w-full bg-transparent text-xs text-[#202124] placeholder-[#5f6368] focus:outline-none"
+              className="w-full bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none"
             />
             <button
               type="submit"
               disabled={isInspecting}
-              className="text-xs font-medium text-[#0f9d58] hover:text-[#0b8043] shrink-0 px-2.5 py-1 rounded cursor-pointer disabled:opacity-50"
+              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 shrink-0 px-2.5 py-1 rounded-md hover:bg-indigo-50 cursor-pointer disabled:opacity-50 transition-colors"
             >
               Inspect
             </button>
@@ -153,60 +153,68 @@ export function SitemapsView({ tenantSlug, propertyUrl }: SitemapsViewProps) {
           type="button"
           onClick={() => fetchSitemaps(true)}
           disabled={refreshing}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#dadce0] bg-white hover:bg-slate-50 text-xs font-medium text-[#3c4043] cursor-pointer disabled:opacity-50 self-end sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200/90 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer disabled:opacity-50 self-end sm:self-auto transition-colors"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#0f9d58]' : 'text-[#5f6368]'}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-indigo-600' : 'text-slate-500'}`} />
           <span>{refreshing ? 'Syncing...' : 'Sync with GSC'}</span>
         </button>
       </div>
 
       {/* ── Title Header ── */}
-      <div>
-        <h2 className="text-xl sm:text-2xl font-normal text-[#202124] tracking-tight">
+      <div className="pt-1">
+        <h2 className="text-[20px] font-bold text-slate-900 tracking-tight">
           Sitemaps
         </h2>
+        <p className="text-[12.5px] text-slate-500 mt-0.5">
+          Submit and track XML sitemaps registered with Google Search Console
+        </p>
       </div>
 
-      {/* ── Card 1: Add a new sitemap (Matching GSC Screenshot 1:1) ── */}
-      <div className="rounded-xl border border-[#dadce0] bg-white p-5 sm:p-6 shadow-none">
-        <h3 className="text-sm sm:text-base font-normal text-[#202124] mb-4">
+      {/* ── Card 1: Add a new sitemap ── */}
+      <div className="rounded-xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs">
+        <h3 className="text-sm font-semibold text-slate-900 mb-3">
           Add a new sitemap
         </h3>
 
         <form onSubmit={handleSubmitSitemap} className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <div className="flex-1 flex items-center border-b border-[#1a73e8] focus-within:border-b-2 py-1.5 px-1 transition-all">
-            <span className="text-xs sm:text-sm font-mono text-[#5f6368] select-none truncate shrink-0">
+          <div className="flex-1 flex items-center rounded-lg border border-slate-200 bg-slate-50/50 focus-within:bg-white focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 py-1.5 px-3 transition-all">
+            <span className="text-xs font-mono text-slate-400 select-none truncate shrink-0">
               {cleanSitePrefix}
             </span>
             <input
               type="text"
-              placeholder="Enter sitemap URL"
+              placeholder="sitemap.xml"
               value={sitemapInput}
               onChange={(e) => setSitemapInput(e.target.value)}
-              className="flex-1 min-w-[120px] bg-transparent text-xs sm:text-sm font-mono text-[#202124] placeholder-[#80868b] focus:outline-none pl-1"
+              className="flex-1 min-w-[120px] bg-transparent text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none pl-1"
             />
           </div>
 
           <button
             type="submit"
             disabled={!sitemapInput.trim() || isSubmitting}
-            className={`px-5 py-2 rounded text-xs font-medium uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
+            className={`px-4 py-2 rounded-lg text-xs font-semibold tracking-wide transition-all cursor-pointer shrink-0 ${
               sitemapInput.trim() && !isSubmitting
-                ? 'bg-[#1a73e8] hover:bg-[#1557b0] text-white shadow-xs'
-                : 'bg-[#f1f3f4] text-[#80868b] cursor-not-allowed'
+                ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs'
+                : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
             }`}
           >
-            {isSubmitting ? 'SUBMITTING...' : 'SUBMIT'}
+            {isSubmitting ? 'Submitting...' : 'Submit Sitemap'}
           </button>
         </form>
       </div>
 
-      {/* ── Card 2: Submitted sitemaps (Matching GSC Screenshot 1:1) ── */}
-      <div className="rounded-xl border border-[#dadce0] bg-white p-5 sm:p-6 shadow-none space-y-4">
+      {/* ── Card 2: Submitted sitemaps ── */}
+      <div className="rounded-xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-sm sm:text-base font-normal text-[#202124]">
-            Submitted sitemaps
-          </h3>
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900">
+              Submitted sitemaps
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Active sitemap discovery indexes recognized by Google
+            </p>
+          </div>
 
           <div className="flex items-center gap-2">
             {showFilter && (
@@ -215,34 +223,29 @@ export function SitemapsView({ tenantSlug, propertyUrl }: SitemapsViewProps) {
                 placeholder="Filter by sitemap..."
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
-                className="px-2.5 py-1 text-xs border border-[#dadce0] rounded-md focus:outline-none focus:border-[#1a73e8]"
+                className="px-2.5 py-1 text-xs border border-slate-200 rounded-md focus:outline-none focus:border-indigo-500 shadow-2xs"
                 autoFocus
               />
             )}
             <button
               type="button"
               onClick={() => setShowFilter(!showFilter)}
-              className="p-1.5 rounded-full hover:bg-[#f1f3f4] text-[#5f6368] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-500 transition-colors cursor-pointer shadow-2xs"
               title="Filter by sitemap"
             >
-              <Filter className="w-4 h-4" />
+              <Filter className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
         {/* Sitemaps Table */}
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto border border-slate-200/80 rounded-lg">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#dadce0] text-[#5f6368] text-[11px] font-medium select-none">
+              <tr className="border-b border-slate-200/80 bg-slate-50/70 text-slate-600 text-[11.5px] font-semibold select-none">
                 <th className="py-2.5 px-3">Sitemap</th>
                 <th className="py-2.5 px-3">Type</th>
-                <th className="py-2.5 px-3">
-                  <span className="inline-flex items-center gap-1 cursor-pointer hover:text-black">
-                    <span>Submitted</span>
-                    <span className="text-[10px]">↓</span>
-                  </span>
-                </th>
+                <th className="py-2.5 px-3">Submitted</th>
                 <th className="py-2.5 px-3">Last read</th>
                 <th className="py-2.5 px-3">Status</th>
                 <th className="py-2.5 px-3 text-right">Discovered pages</th>
@@ -250,58 +253,58 @@ export function SitemapsView({ tenantSlug, propertyUrl }: SitemapsViewProps) {
                 <th className="py-2.5 px-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f1f3f4]">
+            <tbody className="divide-y divide-slate-100">
               {filteredSitemaps.length > 0 ? (
                 filteredSitemaps.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-[#f8f9fa] transition-colors">
+                  <tr key={idx} className="hover:bg-slate-50/60 transition-colors">
                     <td className="py-3 px-3">
                       <div className="flex items-center gap-2">
-                        <FileCode className="w-3.5 h-3.5 text-[#1a73e8] shrink-0" />
+                        <FileCode className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
                         <a
                           href={item.path}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-mono text-[#1a73e8] hover:underline truncate max-w-sm"
+                          className="font-mono text-indigo-600 hover:text-indigo-800 hover:underline truncate max-w-sm"
                         >
                           {item.path}
                         </a>
                       </div>
                     </td>
-                    <td className="py-3 px-3 text-[#5f6368]">
+                    <td className="py-3 px-3 text-slate-500">
                       {item.type}
                     </td>
-                    <td className="py-3 px-3 text-[#5f6368] font-mono text-[11px]">
+                    <td className="py-3 px-3 text-slate-500 font-mono text-[11px]">
                       {item.submitted}
                     </td>
-                    <td className="py-3 px-3 text-[#5f6368] font-mono text-[11px]">
+                    <td className="py-3 px-3 text-slate-500 font-mono text-[11px]">
                       {item.lastRead}
                     </td>
                     <td className="py-3 px-3">
                       {item.status === 'Success' ? (
-                        <span className="inline-flex items-center gap-1 font-medium text-[#137333]">
+                        <span className="inline-flex items-center gap-1 font-semibold text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">
                           Success
                         </span>
                       ) : item.status === 'Pending' ? (
-                        <span className="inline-flex items-center gap-1 font-medium text-[#e37400]">
+                        <span className="inline-flex items-center gap-1 font-semibold text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80">
                           Pending
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 font-medium text-[#d93025]">
+                        <span className="inline-flex items-center gap-1 font-semibold text-[11px] px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80">
                           {item.status}
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono text-[#202124]">
-                      {item.discoveredPages}
+                    <td className="py-3 px-3 text-right font-mono text-slate-900 tabular-nums" data-numeric="true">
+                      {item.discoveredPages.toLocaleString('en-US')}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono text-[#202124]">
-                      {item.discoveredVideos}
+                    <td className="py-3 px-3 text-right font-mono text-slate-900 tabular-nums" data-numeric="true">
+                      {item.discoveredVideos.toLocaleString('en-US')}
                     </td>
                     <td className="py-3 px-3 text-right">
                       <button
                         type="button"
                         onClick={() => handleDeleteSitemap(item.path)}
-                        className="p-1 rounded text-[#5f6368] hover:text-[#d93025] hover:bg-red-50 transition-colors cursor-pointer"
+                        className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                         title="Delete sitemap"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -311,8 +314,8 @@ export function SitemapsView({ tenantSlug, propertyUrl }: SitemapsViewProps) {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-[#70757a] text-xs">
-                    No sitemaps submitted yet. Enter a sitemap URL above (e.g. <span className="font-mono text-[#202124]">sitemap.xml</span>) and click Submit.
+                  <td colSpan={8} className="py-8 text-center text-slate-500 text-xs">
+                    No sitemaps submitted yet. Enter a sitemap URL above (e.g. <span className="font-mono text-slate-700 font-medium">sitemap.xml</span>) and click Submit.
                   </td>
                 </tr>
               )}
@@ -320,34 +323,16 @@ export function SitemapsView({ tenantSlug, propertyUrl }: SitemapsViewProps) {
           </table>
         </div>
 
-        {/* ── Table Pagination Bar (Matching GSC Screenshot) ── */}
-        <div className="flex items-center justify-end gap-6 text-xs text-[#5f6368] pt-2 border-t border-[#f1f3f4]">
-          <div className="flex items-center gap-2">
-            <span>Rows per page:</span>
-            <span className="font-medium text-[#202124] inline-flex items-center gap-1">
-              10 <span className="text-[9px]">▼</span>
-            </span>
-          </div>
-
-          <div>
+        {/* ── Table Pagination Bar ── */}
+        <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+          <div className="text-[11.5px] text-slate-400">
             {filteredSitemaps.length > 0
-              ? `1-${filteredSitemaps.length} of ${filteredSitemaps.length}`
-              : '0-0 of 0'}
+              ? `Showing 1–${filteredSitemaps.length} of ${filteredSitemaps.length} sitemaps`
+              : '0 sitemaps found'}
           </div>
 
-          <div className="flex items-center gap-2 text-[#5f6368]">
-            <button
-              disabled
-              className="p-1 rounded disabled:opacity-40 cursor-not-allowed"
-            >
-              &lt;
-            </button>
-            <button
-              disabled
-              className="p-1 rounded disabled:opacity-40 cursor-not-allowed"
-            >
-              &gt;
-            </button>
+          <div className="flex items-center gap-2">
+            <span className="text-[11.5px] text-slate-400">Google Search Console verified</span>
           </div>
         </div>
       </div>

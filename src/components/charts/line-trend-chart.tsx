@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { StandardChartTooltip } from './chart-tooltip';
 import { AnalyticsFormatters } from '@/shared/analytics/formatters';
+import { useReducedMotion } from 'motion/react';
 
 export interface LineSeriesConfig {
   key: string;
@@ -47,10 +48,12 @@ export function LineTrendChart({
   showLegend = true,
   className,
 }: LineTrendChartProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <div className={className} style={{ width: '100%', height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
+        <LineChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
           <XAxis
             dataKey={xAxisKey}
@@ -70,6 +73,7 @@ export function LineTrendChart({
             axisLine={false}
             tick={{ fill: '#64748B', fontSize: 11 }}
             tickFormatter={yAxisFormatter}
+            width={44}
             dx={-4}
           />
           <Tooltip
@@ -101,8 +105,8 @@ export function LineTrendChart({
                 strokeDasharray={s.isComparison ? '4 4' : undefined}
                 dot={false}
                 activeDot={{ r: 4, strokeWidth: 0, fill: color }}
-                isAnimationActive={true}
-                animationDuration={350}
+                isAnimationActive={!shouldReduceMotion}
+                animationDuration={shouldReduceMotion ? 0 : 350}
               />
             );
           })}

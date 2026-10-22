@@ -6,6 +6,7 @@ import { ArrowRight, Clock, Sparkles, ShieldCheck, Globe } from 'lucide-react';
 import { DashboardMetricCard } from '@/features/overview/components/dashboard-metric-card';
 import { MetricCardSkeleton } from '@/components/analytics/analytics-skeletons';
 import { AnalyticsComparisonEngine } from '@/shared/analytics/comparison';
+import { formatRankPosition, formatRankDelta } from '@/shared/lib/formatters';
 import type { PerformanceSummaryDto } from '@/modules/reports/reporting-service';
 
 export interface ReportsGscSectionProps {
@@ -83,12 +84,7 @@ export function ReportsGscSection({
     higherIsBetter: true,
   });
 
-  const positionComp = AnalyticsComparisonEngine.calculateComparison({
-    current: position,
-    previous: prev?.position,
-    comparisonType: 'PREVIOUS_PERIOD',
-    higherIsBetter: false, // lower rank is better
-  });
+  const rankDelta = formatRankDelta(position, prev?.position);
 
   const lagDate = (() => {
     const d = new Date();
@@ -97,31 +93,31 @@ export function ReportsGscSection({
   })();
 
   return (
-    <section className="rounded-2xl border border-[#DCE2F6] bg-[#F1F3FB] p-4 sm:p-4.5 transition-all duration-150 space-y-3.5">
+    <section className="rounded-xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-xs transition-all duration-150 space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center flex-shrink-0 shadow-xs border border-slate-100">
+          <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center flex-shrink-0 shadow-2xs border border-slate-200/80">
             <GoogleGIcon />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-[17px] font-bold tracking-tight text-slate-900 leading-none">
+              <h2 className="text-[16px] font-bold tracking-tight text-slate-900 leading-none">
                 Search Console
               </h2>
               {gsc?.propertyUrl ? (
-                <span className="inline-flex items-center gap-1 text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-indigo-100/80 text-indigo-800 font-semibold border border-indigo-200">
-                  <Globe className="w-3 h-3 text-indigo-600" />
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium border border-slate-200">
+                  <Globe className="w-3 h-3 text-slate-500" />
                   <span>{gsc.propertyUrl}</span>
-                  <span className="text-[10px] text-indigo-600 font-sans font-bold">({gsc.propertyType === 'DOMAIN' ? 'Domain' : 'Prefix'})</span>
+                  <span className="text-[10px] text-slate-500 font-sans font-semibold">({gsc.propertyType === 'DOMAIN' ? 'Domain' : 'Prefix'})</span>
                 </span>
               ) : (
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100/70 text-indigo-800">
-                  ✓ More Clicks. Higher Rankings.
+                <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+                  Organic Search Performance
                 </span>
               )}
             </div>
-            <p className="text-[11.5px] text-slate-500 mt-1 leading-none">
+            <p className="text-[12px] text-slate-500 mt-1 leading-none">
               Track your website&apos;s organic search performance on Google
             </p>
           </div>
@@ -130,7 +126,7 @@ export function ReportsGscSection({
         <div className="flex items-center gap-2 flex-wrap self-end sm:self-auto">
           {gsc?.lastSyncedAt && (
             <div
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50/90 border border-emerald-200/80 text-[11px] font-medium text-emerald-800"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200/80 text-[11px] font-medium text-slate-700"
               title={`Last successful Google Search Console synchronization: ${new Date(gsc.lastSyncedAt).toLocaleString()}`}
             >
               <ShieldCheck className="w-3 h-3 text-emerald-600 shrink-0" />
@@ -139,16 +135,16 @@ export function ReportsGscSection({
           )}
 
           <div
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/90 border border-amber-200/80 text-[11px] font-medium text-amber-800"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200/80 text-[11px] font-medium text-slate-600"
             title={`Google Search Console operates with an unavoidable 48 to 72 hour processing delay. Google's newest search data is up to ${lagDate}.`}
           >
             <Clock className="w-3 h-3 text-amber-600 shrink-0" />
-            <span>Google Data: Through {lagDate} (48h processing lag)</span>
+            <span>Google Data: Through {lagDate} (48h lag)</span>
           </div>
 
           <Link
             href={`/client/${tenantSlug}/reports/gsc/queries?days=${dateRangeDays}&brandId=${selectedBrandId}`}
-            className="bg-white/90 backdrop-blur-xs border border-slate-200/90 hover:bg-slate-50 text-indigo-600 hover:text-indigo-700 rounded-lg px-3 py-1 text-[11.5px] font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center gap-1 transition-colors whitespace-nowrap self-end sm:self-auto"
+            className="bg-white border border-slate-200 hover:bg-slate-50 text-indigo-600 hover:text-indigo-700 rounded-md px-3 py-1 text-[11.5px] font-semibold shadow-2xs flex items-center gap-1 transition-colors whitespace-nowrap self-end sm:self-auto"
           >
             <span>View All Queries</span>
             <ArrowRight className="w-3 h-3" />
@@ -158,22 +154,22 @@ export function ReportsGscSection({
 
       {/* KPI Cards Grid */}
       {isLoading && !summary ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCardSkeleton />
           <MetricCardSkeleton />
           <MetricCardSkeleton />
           <MetricCardSkeleton />
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <DashboardMetricCard
             label="Clicks"
             value={clicks}
             delta={hasGscData ? (clicksComp.deltaPercent ?? undefined) : undefined}
-            vsLabel={`vs previous ${dateRangeDays} days`}
+            vsLabel={`vs previous ${dateRangeDays}d`}
             icon="mouse-pointer-click"
-            color="purple"
-            sparkColor="#8B5CF6"
+            color="indigo"
+            sparkColor="#4F46E5"
             seed={1}
             isActive={activeMetrics.includes('clicks')}
             onClick={onToggleMetric ? () => onToggleMetric('clicks') : undefined}
@@ -182,10 +178,10 @@ export function ReportsGscSection({
             label="Impressions"
             value={impressions}
             delta={hasGscData ? (impressionsComp.deltaPercent ?? undefined) : undefined}
-            vsLabel={`vs previous ${dateRangeDays} days`}
+            vsLabel={`vs previous ${dateRangeDays}d`}
             icon="bar-chart"
-            color="blue"
-            sparkColor="#3B82F6"
+            color="sky"
+            sparkColor="#0284C7"
             seed={2}
             isActive={activeMetrics.includes('impressions')}
             onClick={onToggleMetric ? () => onToggleMetric('impressions') : undefined}
@@ -194,24 +190,24 @@ export function ReportsGscSection({
             label="CTR"
             value={ctr}
             delta={hasGscData ? (ctrComp.deltaPercent ?? undefined) : undefined}
-            vsLabel={`vs previous ${dateRangeDays} days`}
+            vsLabel={`vs previous ${dateRangeDays}d`}
             suffix="%"
             icon="percent"
             color="teal"
-            sparkColor="#14B8A6"
+            sparkColor="#0D9488"
             seed={3}
             isActive={activeMetrics.includes('ctr')}
             onClick={onToggleMetric ? () => onToggleMetric('ctr') : undefined}
           />
           <DashboardMetricCard
             label="Average Position"
-            value={position > 0 ? position.toFixed(1) : '—'}
-            delta={hasGscData ? (positionComp.deltaPercent ?? undefined) : undefined}
-            vsLabel={`vs previous ${dateRangeDays} days`}
+            value={formatRankPosition(position)}
+            deltaText={hasGscData ? rankDelta.deltaText : undefined}
+            isPositive={rankDelta.isPositive}
+            vsLabel={`vs previous ${dateRangeDays}d`}
             icon="crown"
             color="amber"
-            sparkColor="#F59E0B"
-            invertDelta={true}
+            sparkColor="#B45309"
             seed={4}
             isActive={activeMetrics.includes('position')}
             onClick={onToggleMetric ? () => onToggleMetric('position') : undefined}
@@ -220,12 +216,12 @@ export function ReportsGscSection({
       )}
 
       {!hasGscData && !isLoading && (
-        <div className="p-3 bg-white/80 border border-indigo-200/70 rounded-xl flex items-center justify-between gap-3 text-xs text-indigo-900">
+        <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-3 text-xs text-slate-700">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-indigo-600 flex-shrink-0" />
             <span>Search Console telemetry stream active. Map additional properties in Integrations.</span>
           </div>
-          <Link href={`/client/${tenantSlug}/integrations`} className="font-semibold underline hover:text-indigo-950 flex-shrink-0">
+          <Link href={`/client/${tenantSlug}/integrations`} className="font-semibold text-indigo-600 hover:text-indigo-800 underline flex-shrink-0">
             Configure GSC
           </Link>
         </div>
@@ -233,3 +229,4 @@ export function ReportsGscSection({
     </section>
   );
 }
+

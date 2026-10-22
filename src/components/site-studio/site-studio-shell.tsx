@@ -6,6 +6,8 @@ import { SiteStudioSidebar } from './site-studio-sidebar';
 import { SiteStudioHeader } from './site-studio-header';
 import { PublishModal } from './publishing/publish-modal';
 import { X, RefreshCw } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { drawerSlideVariants, backdropVariants, fadeInVariants } from '@/components/motion/motion-presets';
 
 interface BrandOption {
   id: string;
@@ -31,6 +33,7 @@ export function SiteStudioShell({ children }: SiteStudioShellProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [publishModalOpen, setPublishModalOpen] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   // Load brands and overview state
   useEffect(() => {
@@ -123,25 +126,39 @@ export function SiteStudioShell({ children }: SiteStudioShellProps) {
       </div>
 
       {/* Mobile Drawer Sidebar */}
-      {mobileSidebarOpen && (
-        <>
-          <div
-            className="lg:hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs transition-opacity"
-            onClick={() => setMobileSidebarOpen(false)}
-          />
-          <div className="lg:hidden fixed top-0 left-0 bottom-0 z-50 w-72 shadow-2xl animate-in slide-in-from-left duration-200">
-            <SiteStudioSidebar
-              tenantSlug={tenantSlug}
-              brandId={selectedBrandId}
-              brandName={currentBrand?.name}
-              isLive={isLive}
-              onOpenPublishModal={() => setPublishModalOpen(true)}
-              onCloseMobile={() => setMobileSidebarOpen(false)}
-              isMobile={true}
+      <AnimatePresence>
+        {mobileSidebarOpen && (
+          <>
+            <motion.div
+              key="site-studio-mobile-backdrop"
+              variants={backdropVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="lg:hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs"
+              onClick={() => setMobileSidebarOpen(false)}
             />
-          </div>
-        </>
-      )}
+            <motion.div
+              key="site-studio-mobile-drawer"
+              variants={shouldReduceMotion ? fadeInVariants : drawerSlideVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="lg:hidden fixed top-0 left-0 bottom-0 z-50 w-72 shadow-2xl"
+            >
+              <SiteStudioSidebar
+                tenantSlug={tenantSlug}
+                brandId={selectedBrandId}
+                brandName={currentBrand?.name}
+                isLive={isLive}
+                onOpenPublishModal={() => setPublishModalOpen(true)}
+                onCloseMobile={() => setMobileSidebarOpen(false)}
+                isMobile={true}
+              />
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* Main Content Workspace */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">

@@ -25,6 +25,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/ui/error-state';
+import { motion } from 'motion/react';
+import { cardHoverMotion } from '@/components/motion/motion-presets';
+import { AnimatedSection, AnimatedNumber } from '@/components/motion';
 
 interface AgencyPortfolioViewProps {
   tenantSlug: string;
@@ -75,164 +78,177 @@ export function AgencyPortfolioView({ tenantSlug }: AgencyPortfolioViewProps) {
   return (
     <div className="space-y-8 pb-12">
       {/* Top Header */}
-      <PageHeader
-        title="Agency Portfolio Dashboard"
-        description="Unified agency overview across all managed client organizations, brand portfolios, and white-label custom domains."
-        actions={
-          <div className="flex items-center gap-3">
-            <Button asChild variant="outline" className="gap-2">
-              <Link href={`/client/${tenantSlug}/agency/branding`}>
-                <Palette className="h-4 w-4 text-purple-600" />
-                Branding & Domains
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="gap-2">
-              <Link href={`/client/${tenantSlug}/agency/entitlements`}>
-                <ShieldCheck className="h-4 w-4 text-indigo-600" />
-                Feature Entitlements
-              </Link>
-            </Button>
-            <Button asChild variant="primary" className="gap-2" id="create-client-btn">
-              <Link href={`/client/${tenantSlug}/agency/clients?action=new`}>
-                <Plus className="h-4 w-4" />
-                New Client
-              </Link>
-            </Button>
-          </div>
-        }
-      />
-
-      {/* Attention / Alert Banners */}
-      {(stats.suspended > 0 || pendingDomains.length > 0) && (
-        <div className="space-y-3">
-          {stats.suspended > 0 && (
-            <div className="flex items-center justify-between p-4 rounded-xl border border-amber-200 bg-amber-50/80 text-amber-900 shadow-sm backdrop-blur">
-              <div className="flex items-center gap-3">
-                <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0" />
-                <div>
-                  <span className="font-semibold text-sm">
-                    {stats.suspended} Client Account{stats.suspended > 1 ? 's are' : ' is'} currently suspended.
-                  </span>
-                  <p className="text-xs text-amber-700 mt-0.5">
-                    Suspended clients cannot access their portal, but all historical data and agency admin controls are preserved.
-                  </p>
-                </div>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                className="bg-white/80 border-amber-300 text-amber-800 hover:bg-amber-100"
-                onClick={() => setStatusFilter('SUSPENDED')}
-              >
-                View Suspended
-              </Button>
-            </div>
-          )}
-
-          {pendingDomains.length > 0 && (
-            <div className="flex items-center justify-between p-4 rounded-xl border border-indigo-200 bg-indigo-50/80 text-indigo-900 shadow-sm backdrop-blur">
-              <div className="flex items-center gap-3">
-                <Clock className="h-5 w-5 text-indigo-600 shrink-0" />
-                <div>
-                  <span className="font-semibold text-sm">
-                    {pendingDomains.length} Custom Portal Domain{pendingDomains.length > 1 ? 's' : ''} awaiting DNS verification.
-                  </span>
-                  <p className="text-xs text-indigo-700 mt-0.5">
-                    Complete DNS CNAME/TXT verification to route clients to your white-labeled agency portal.
-                  </p>
-                </div>
-              </div>
-              <Button asChild variant="outline" size="sm" className="bg-white/80 border-indigo-300 text-indigo-800 hover:bg-indigo-100">
+      <AnimatedSection zone="header">
+        <PageHeader
+          title="Agency Portfolio Dashboard"
+          description="Unified agency overview across all managed client organizations, brand portfolios, and white-label custom domains."
+          actions={
+            <div className="flex items-center gap-3">
+              <Button asChild variant="outline" className="gap-2">
                 <Link href={`/client/${tenantSlug}/agency/branding`}>
-                  Verify Domains
+                  <Palette className="h-4 w-4 text-purple-600" />
+                  Branding & Domains
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="gap-2">
+                <Link href={`/client/${tenantSlug}/agency/entitlements`}>
+                  <ShieldCheck className="h-4 w-4 text-indigo-600" />
+                  Feature Entitlements
+                </Link>
+              </Button>
+              <Button asChild variant="primary" className="gap-2" id="create-client-btn">
+                <Link href={`/client/${tenantSlug}/agency/clients?action=new`}>
+                  <Plus className="h-4 w-4" />
+                  New Client
                 </Link>
               </Button>
             </div>
-          )}
-        </div>
+          }
+        />
+      </AnimatedSection>
+
+      {/* Attention / Alert Banners */}
+      {(stats.suspended > 0 || pendingDomains.length > 0) && (
+        <AnimatedSection zone="custom">
+          <div className="space-y-3">
+            {stats.suspended > 0 && (
+              <div className="flex items-center justify-between p-4 rounded-xl border border-amber-200 bg-amber-50/80 text-amber-900 shadow-sm backdrop-blur">
+                <div className="flex items-center gap-3">
+                  <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0" />
+                  <div>
+                    <span className="font-semibold text-sm">
+                      {stats.suspended} Client Account{stats.suspended > 1 ? 's are' : ' is'} currently suspended.
+                    </span>
+                    <p className="text-xs text-amber-700 mt-0.5">
+                      Suspended clients cannot access their portal, but all historical data and agency admin controls are preserved.
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="bg-white/80 border-amber-300 text-amber-800 hover:bg-amber-100"
+                  onClick={() => setStatusFilter('SUSPENDED')}
+                >
+                  View Suspended
+                </Button>
+              </div>
+            )}
+
+            {pendingDomains.length > 0 && (
+              <div className="flex items-center justify-between p-4 rounded-xl border border-indigo-200 bg-indigo-50/80 text-indigo-900 shadow-sm backdrop-blur">
+                <div className="flex items-center gap-3">
+                  <Clock className="h-5 w-5 text-indigo-600 shrink-0" />
+                  <div>
+                    <span className="font-semibold text-sm">
+                      {pendingDomains.length} Custom Portal Domain{pendingDomains.length > 1 ? 's' : ''} awaiting DNS verification.
+                    </span>
+                    <p className="text-xs text-indigo-700 mt-0.5">
+                      Complete DNS CNAME/TXT verification to route clients to your white-labeled agency portal.
+                    </p>
+                  </div>
+                </div>
+                <Button asChild variant="outline" size="sm" className="bg-white/80 border-indigo-300 text-indigo-800 hover:bg-indigo-100">
+                  <Link href={`/client/${tenantSlug}/agency/branding`}>
+                    Verify Domains
+                  </Link>
+                </Button>
+              </div>
+            )}
+          </div>
+        </AnimatedSection>
       )}
 
       {/* KPI Metric Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="relative overflow-hidden border-slate-200/80 shadow-sm hover:shadow transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Active Clients
-            </CardTitle>
-            <div className="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <Users className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-slate-900">
-              {isLoading ? <Skeleton className="h-8 w-16" /> : stats.active}
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Out of {stats.total} total client account{stats.total === 1 ? '' : 's'}
-            </p>
-          </CardContent>
-        </Card>
+      <AnimatedSection zone="kpis" staggerChildren className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <motion.div whileHover="hover" whileTap="tap" variants={cardHoverMotion}>
+          <Card className="relative overflow-hidden border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow h-full">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Active Clients
+              </CardTitle>
+              <div className="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <Users className="h-4 w-4" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-slate-900 tabular-nums">
+                {isLoading ? <Skeleton className="h-8 w-16" /> : <AnimatedNumber value={stats.active} />}
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                Out of {stats.total} total client account{stats.total === 1 ? '' : 's'}
+              </p>
+            </CardContent>
+          </Card>
+        </motion.div>
 
-        <Card className="relative overflow-hidden border-slate-200/80 shadow-sm hover:shadow transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Managed Brands
-            </CardTitle>
-            <div className="h-8 w-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-              <Building2 className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-slate-900">
-              {isLoading ? <Skeleton className="h-8 w-16" /> : stats.totalBrands}
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Active brands across client organizations
-            </p>
-          </CardContent>
-        </Card>
+        <motion.div whileHover="hover" whileTap="tap" variants={cardHoverMotion}>
+          <Card className="relative overflow-hidden border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow h-full">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Managed Brands
+              </CardTitle>
+              <div className="h-8 w-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                <Building2 className="h-4 w-4" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-slate-900 tabular-nums">
+                {isLoading ? <Skeleton className="h-8 w-16" /> : <AnimatedNumber value={stats.totalBrands} />}
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                Active brands across client organizations
+              </p>
+            </CardContent>
+          </Card>
+        </motion.div>
 
-        <Card className="relative overflow-hidden border-slate-200/80 shadow-sm hover:shadow transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Locations & Stores
-            </CardTitle>
-            <div className="h-8 w-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
-              <Store className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-slate-900">
-              {isLoading ? <Skeleton className="h-8 w-16" /> : stats.totalStores}
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Physical retail & service locations managed
-            </p>
-          </CardContent>
-        </Card>
+        <motion.div whileHover="hover" whileTap="tap" variants={cardHoverMotion}>
+          <Card className="relative overflow-hidden border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow h-full">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Locations & Stores
+              </CardTitle>
+              <div className="h-8 w-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+                <Store className="h-4 w-4" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-slate-900 tabular-nums">
+                {isLoading ? <Skeleton className="h-8 w-16" /> : <AnimatedNumber value={stats.totalStores} />}
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                Physical retail & service locations managed
+              </p>
+            </CardContent>
+          </Card>
+        </motion.div>
 
-        <Card className="relative overflow-hidden border-slate-200/80 shadow-sm hover:shadow transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Suspended / Attention
-            </CardTitle>
-            <div className="h-8 w-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-              <ShieldAlert className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-slate-900">
-              {isLoading ? <Skeleton className="h-8 w-16" /> : stats.suspended}
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              {stats.suspended === 0 ? 'All clients healthy and active' : 'Client accounts paused'}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+        <motion.div whileHover="hover" whileTap="tap" variants={cardHoverMotion}>
+          <Card className="relative overflow-hidden border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow h-full">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Suspended / Attention
+              </CardTitle>
+              <div className="h-8 w-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                <ShieldAlert className="h-4 w-4" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-slate-900 tabular-nums">
+                {isLoading ? <Skeleton className="h-8 w-16" /> : <AnimatedNumber value={stats.suspended} />}
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                {stats.suspended === 0 ? 'All clients healthy and active' : 'Client accounts paused'}
+              </p>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </AnimatedSection>
 
       {/* Main Portfolio Filter & Content */}
-      <Card className="border-slate-200/80 shadow-sm">
+      <AnimatedSection zone="table">
+        <Card className="border-slate-200/80 shadow-sm">
         <CardHeader className="border-b border-slate-100 pb-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -394,6 +410,7 @@ export function AgencyPortfolioView({ tenantSlug }: AgencyPortfolioViewProps) {
           )}
         </CardContent>
       </Card>
+      </AnimatedSection>
     </div>
   );
 }

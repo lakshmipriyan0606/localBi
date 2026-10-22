@@ -7,6 +7,8 @@ import { cn } from '@/lib/cn';
 import { SourceBadge } from './source-badge';
 import { FreshnessIndicator } from './freshness-indicator';
 import type { MetricSource } from '@/modules/reporting/metric-registry';
+import { motion, useReducedMotion } from 'motion/react';
+import { AnimatedNumber } from '@/components/motion/animated-number';
 
 export type MetricCardState =
   | 'DATA'
@@ -65,7 +67,9 @@ export function MetricCard({
   icon: Icon,
   onRetry,
   className = '',
+  format = 'number',
 }: MetricCardProps) {
+  const shouldReduceMotion = useReducedMotion();
   const cardLabel = label || title || '';
   const cardComparison = comparisonLabel || description;
   // Determine trend status
@@ -178,8 +182,19 @@ export function MetricCard({
         return (
           <>
             <div className="flex items-baseline justify-between gap-2">
-              <div className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
-                {value}
+              <div className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums" data-metric="true">
+                <AnimatedNumber
+                  value={value}
+                  unit={
+                    format === 'percent'
+                      ? 'percent'
+                      : format === 'position'
+                      ? 'position'
+                      : format === 'currency'
+                      ? 'currency'
+                      : 'number'
+                  }
+                />
               </div>
               {state === 'STALE' && (
                 <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
@@ -233,9 +248,19 @@ export function MetricCard({
   };
 
   const cardContent = (
-    <div
+    <motion.div
+      whileHover={
+        href && !shouldReduceMotion
+          ? { y: -1.5, transition: { duration: 0.16, ease: [0.16, 1, 0.3, 1] } }
+          : undefined
+      }
+      whileTap={
+        href && !shouldReduceMotion
+          ? { scale: 0.99, transition: { duration: 0.12 } }
+          : undefined
+      }
       className={cn(
-        'relative bg-white rounded-xl border border-slate-200 p-5 shadow-xs transition-all duration-150',
+        'relative bg-white rounded-xl border border-slate-200 p-5 shadow-xs transition-colors duration-150',
         href && 'hover:border-indigo-300 hover:shadow-md cursor-pointer group',
         isRefreshing && 'opacity-80',
         className
@@ -300,7 +325,7 @@ export function MetricCard({
           )}
         </div>
       )}
-    </div>
+    </motion.div>
   );
 
   if (href) {

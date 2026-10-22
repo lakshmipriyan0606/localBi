@@ -30,6 +30,9 @@ import {
 import { PublishModal } from '@/components/site-studio/publishing/publish-modal';
 import { useActiveBrand } from '@/providers/active-brand-context';
 import { extractErrorMessage } from '@/lib/notify';
+import { motion } from 'motion/react';
+import { cardHoverMotion } from '@/components/motion/motion-presets';
+import { AnimatedSection, AnimatedNumber } from '@/components/motion';
 
 interface SiteOverviewData {
   isLive: boolean;
@@ -161,226 +164,221 @@ export default function SiteStudioOverviewPage() {
 
   return (
     <div className="space-y-6">
-      {/* ── 1. Hero Showcase Banner (Vibrant Aurora Glassmorphism) ── */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-[#0B132B] to-[#1C2541] border border-indigo-500/30 text-white shadow-xl shadow-slate-950/10 min-h-[260px] flex flex-col justify-between p-6 sm:p-8 group">
-        {/* Ambient Aurora Light Orbs */}
-        <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-indigo-500/25 blur-3xl pointer-events-none animate-pulse duration-3000" />
-        <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-purple-600/20 blur-3xl pointer-events-none" />
-        <div className="absolute top-1/2 left-1/3 w-64 h-64 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none" />
+      {/* ── 1. Hero Showcase Banner (Executive Dark Slate SaaS Card) ── */}
+      <AnimatedSection zone="header">
+        <div className="relative overflow-hidden rounded-2xl bg-slate-900 border border-slate-800 text-white shadow-xs min-h-[240px] flex flex-col justify-between p-6 sm:p-8 group">
+          {/* Subtle Ambient Radial Highlight */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(99,102,241,0.15),rgba(255,255,255,0))] pointer-events-none" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:28px_28px] pointer-events-none" />
 
-        {/* Tech Grid Texture */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:28px_28px] pointer-events-none" />
+          {/* Top bar inside hero: Status Pill + Domain + Brand Badges */}
+          <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 pb-4">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              {data.isLive ? (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 text-xs font-semibold backdrop-blur-xs">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  Live Website
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 text-xs font-semibold backdrop-blur-xs">
+                  <Clock className="w-3.5 h-3.5 text-amber-400" />
+                  Draft In Progress
+                </span>
+              )}
 
-        {/* Background photo blend with gentle lighting */}
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-20 mix-blend-screen pointer-events-none transition-transform duration-1000 group-hover:scale-105"
-          style={{
-            backgroundImage:
-              'url("https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1600&q=80")',
-          }}
-        />
+              {data.primaryDomain ? (
+                <span className="inline-flex items-center gap-1.5 text-xs font-mono text-indigo-200 bg-white/5 px-3 py-1 rounded-lg border border-white/10 backdrop-blur-xs">
+                  <Globe className="w-3 h-3 text-cyan-400" />
+                  {data.primaryDomain}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 text-xs text-amber-200/90 bg-amber-500/10 px-3 py-1 rounded-lg border border-amber-500/20 backdrop-blur-xs">
+                  <AlertCircle className="w-3 h-3 text-amber-400" />
+                  Domain Unlinked
+                </span>
+              )}
 
-        {/* Top bar inside hero: Status Pill + Domain + Brand Badges */}
-        <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 pb-4">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            {data.isLive ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold backdrop-blur-md shadow-xs shadow-emerald-500/20">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                Live Website
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-semibold backdrop-blur-md shadow-xs shadow-amber-500/20">
-                <Clock className="w-3.5 h-3.5 text-amber-400" />
-                Draft In Progress
-              </span>
-            )}
+              {brandDisplayName && (
+                <span className="text-xs font-medium text-slate-300 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700 backdrop-blur-xs hidden sm:inline-flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-indigo-400" />
+                  {brandDisplayName}
+                </span>
+              )}
+            </div>
 
-            {data.primaryDomain ? (
-              <span className="inline-flex items-center gap-1.5 text-xs font-mono text-indigo-200 bg-white/10 px-3 py-1 rounded-lg border border-white/15 backdrop-blur-md">
-                <Globe className="w-3 h-3 text-cyan-400" />
-                {data.primaryDomain}
+            {/* Quick performance indicators */}
+            <div className="hidden md:flex items-center gap-2 text-[11px] text-slate-300">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 border border-white/10">
+                <Zap className="w-3 h-3 text-amber-400" />
+                99 Performance
               </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 text-xs text-amber-200/90 bg-amber-500/10 px-3 py-1 rounded-lg border border-amber-500/20 backdrop-blur-md">
-                <AlertCircle className="w-3 h-3 text-amber-400" />
-                Domain Unlinked
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 border border-white/10">
+                <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                SSL Encrypted
               </span>
-            )}
-
-            {brandDisplayName && (
-              <span className="text-xs font-medium text-slate-300 bg-slate-800/60 px-2.5 py-1 rounded-lg border border-slate-700/60 backdrop-blur-xs hidden sm:inline-flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-indigo-400" />
-                {brandDisplayName}
-              </span>
-            )}
+            </div>
           </div>
 
-          {/* Quick performance indicators */}
-          <div className="hidden md:flex items-center gap-2 text-[11px] text-slate-300">
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 border border-white/10">
-              <Zap className="w-3 h-3 text-amber-400" />
-              99 Performance
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 border border-white/10">
-              <ShieldCheck className="w-3 h-3 text-emerald-400" />
-              SSL Encrypted
-            </span>
-          </div>
-        </div>
-
-        {/* Main Body inside hero: Left info + Right interactive storefront mockup card */}
-        <div className="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pt-2">
-          {/* Left info column */}
-          <div className="lg:col-span-7 space-y-3">
-            <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white drop-shadow-md leading-tight">
-              <span className="bg-gradient-to-r from-white via-indigo-100 to-cyan-200 bg-clip-text text-transparent">
+          {/* Main Body inside hero: Left info + Right interactive storefront mockup card */}
+          <div className="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pt-2">
+            {/* Left info column */}
+            <div className="lg:col-span-7 space-y-3">
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
                 {brandDisplayName} Storefront
-              </span>
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed max-w-xl">
-              Authentic. Fresh. Local. High-speed search-optimized storefront connected directly to your store operations, real-time products, and Google Local Authority.
-            </p>
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
+                Authentic. Fresh. Local. High-speed search-optimized storefront connected directly to your store operations, real-time products, and Google Local Authority.
+              </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                href={`/client/${tenantSlug}/website/preview${querySuffix}`}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs backdrop-blur-md border border-white/25 transition-all shadow-md hover:scale-[1.02]"
-              >
-                <Eye className="w-4 h-4 text-cyan-300" />
-                <span>Preview Site</span>
-              </Link>
-              <button
-                type="button"
-                onClick={() => setPublishModalOpen(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-bold text-xs transition-all shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:scale-[1.02] active:scale-[0.98]"
-              >
-                <Send className="w-4 h-4" />
-                <span>Publish Changes</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Right interactive floating storefront mockup */}
-          <div className="hidden lg:block lg:col-span-5">
-            <div className="relative rounded-2xl bg-slate-900/80 backdrop-blur-xl border border-white/15 p-3.5 shadow-2xl shadow-indigo-950/60 transform transition-all group-hover:-translate-y-1">
-              {/* Browser window header */}
-              <div className="flex items-center justify-between pb-2.5 border-b border-white/10 text-[10px] text-slate-400">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-                </div>
-                <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-white/10 text-slate-300 font-mono text-[10px] border border-white/10 truncate max-w-[180px]">
-                  <Lock className="w-2.5 h-2.5 text-emerald-400" />
-                  <span>{data.primaryDomain || 'storefront.localbi.live'}</span>
-                </div>
-                <div className="flex items-center gap-1 text-slate-400">
-                  <Smartphone className="w-3 h-3 hover:text-white transition-colors" />
-                  <Laptop className="w-3 h-3 text-cyan-400" />
-                </div>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  href={`/client/${tenantSlug}/website/preview${querySuffix}`}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs backdrop-blur-xs border border-white/15 transition-all"
+                >
+                  <Eye className="w-4 h-4 text-cyan-300" />
+                  <span>Preview Site</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setPublishModalOpen(true)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition-all shadow-xs"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>Publish Changes</span>
+                </button>
               </div>
+            </div>
 
-              {/* Mockup screen contents */}
-              <div className="mt-2.5 rounded-xl bg-gradient-to-b from-slate-900 to-indigo-950/80 p-3 border border-white/5 space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="h-3 w-20 rounded bg-white/30 animate-pulse" />
-                  <div className="flex gap-1">
-                    <span className="h-2 w-6 rounded bg-white/20" />
-                    <span className="h-2 w-6 rounded bg-white/20" />
-                    <span className="h-2 w-6 rounded bg-indigo-400/50" />
+            {/* Right interactive floating storefront mockup */}
+            <div className="hidden lg:block lg:col-span-5">
+              <div className="relative rounded-2xl bg-slate-950/80 backdrop-blur-xs border border-white/10 p-3.5 shadow-xl">
+                {/* Browser window header */}
+                <div className="flex items-center justify-between pb-2.5 border-b border-white/10 text-[10px] text-slate-400">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+                  </div>
+                  <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-white/10 text-slate-300 font-mono text-[10px] border border-white/10 truncate max-w-[180px]">
+                    <Lock className="w-2.5 h-2.5 text-emerald-400" />
+                    <span>{data.primaryDomain || 'storefront.localbi.live'}</span>
+                  </div>
+                  <div className="flex items-center gap-1 text-slate-400">
+                    <Smartphone className="w-3 h-3 hover:text-white transition-colors" />
+                    <Laptop className="w-3 h-3 text-cyan-400" />
                   </div>
                 </div>
-                <div className="h-10 rounded-lg bg-gradient-to-r from-indigo-500/20 via-purple-500/20 to-cyan-500/20 border border-white/10 flex items-center px-2.5 justify-between">
-                  <div className="space-y-1">
-                    <div className="h-2.5 w-24 rounded bg-white/70" />
-                    <div className="h-2 w-32 rounded bg-white/30" />
+
+                {/* Mockup screen contents */}
+                <div className="mt-2.5 rounded-xl bg-slate-900 p-3 border border-white/5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="h-3 w-20 rounded bg-white/20 animate-pulse" />
+                    <div className="flex gap-1">
+                      <span className="h-2 w-6 rounded bg-white/10" />
+                      <span className="h-2 w-6 rounded bg-white/10" />
+                      <span className="h-2 w-6 rounded bg-indigo-400/40" />
+                    </div>
                   </div>
-                  <div className="h-4 px-2 rounded-full bg-indigo-500 text-[9px] font-bold text-white flex items-center justify-center">
-                    Visit
+                  <div className="h-10 rounded-lg bg-indigo-500/10 border border-white/10 flex items-center px-2.5 justify-between">
+                    <div className="space-y-1">
+                      <div className="h-2.5 w-24 rounded bg-white/60" />
+                      <div className="h-2 w-32 rounded bg-white/20" />
+                    </div>
+                    <div className="h-4 px-2 rounded-full bg-indigo-600 text-[9px] font-bold text-white flex items-center justify-center">
+                      Visit
+                    </div>
                   </div>
-                </div>
-                <div className="grid grid-cols-3 gap-1.5 pt-1">
-                  <div className="h-8 rounded bg-white/5 border border-white/10 p-1 flex flex-col justify-end">
-                    <div className="h-1.5 w-8 rounded bg-white/30" />
-                  </div>
-                  <div className="h-8 rounded bg-white/5 border border-white/10 p-1 flex flex-col justify-end">
-                    <div className="h-1.5 w-10 rounded bg-white/30" />
-                  </div>
-                  <div className="h-8 rounded bg-white/5 border border-white/10 p-1 flex flex-col justify-end">
-                    <div className="h-1.5 w-7 rounded bg-white/30" />
+                  <div className="grid grid-cols-3 gap-1.5 pt-1">
+                    <div className="h-8 rounded bg-white/5 border border-white/10 p-1 flex flex-col justify-end">
+                      <div className="h-1.5 w-8 rounded bg-white/20" />
+                    </div>
+                    <div className="h-8 rounded bg-white/5 border border-white/10 p-1 flex flex-col justify-end">
+                      <div className="h-1.5 w-10 rounded bg-white/20" />
+                    </div>
+                    <div className="h-8 rounded bg-white/5 border border-white/10 p-1 flex flex-col justify-end">
+                      <div className="h-1.5 w-7 rounded bg-white/20" />
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </AnimatedSection>
 
       {/* ── Key Metrics Strip ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Link
-          href={`/client/${tenantSlug}/website/pages${querySuffix}`}
-          className="group p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-indigo-300 hover:shadow-md transition-all flex items-center gap-3.5"
-        >
-          <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all shadow-xs">
-            <Layers className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-xl font-black text-slate-900 tracking-tight">
-              {data.publishedPagesCount}
-              <span className="text-xs font-semibold text-slate-400 font-normal"> / {data.pagesCount}</span>
+      <AnimatedSection zone="kpis" staggerChildren className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <motion.div whileHover="hover" whileTap="tap" variants={cardHoverMotion}>
+          <Link
+            href={`/client/${tenantSlug}/website/pages${querySuffix}`}
+            className="group p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-indigo-300 hover:shadow-xs transition-all flex items-center gap-3.5 h-full"
+          >
+            <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all shadow-2xs shrink-0">
+              <Layers className="w-5 h-5" />
             </div>
-            <div className="text-xs font-semibold text-slate-600">Pages Live</div>
-          </div>
-        </Link>
+            <div>
+              <div className="text-xl font-bold text-slate-900 tracking-tight tabular-nums">
+                <AnimatedNumber value={data.publishedPagesCount} />
+                <span className="text-xs font-semibold text-slate-400 font-normal"> / {data.pagesCount}</span>
+              </div>
+              <div className="text-xs font-semibold text-slate-600">Pages Live</div>
+            </div>
+          </Link>
+        </motion.div>
 
-        <Link
-          href={`/client/${tenantSlug}/website/stores${querySuffix}`}
-          className="group p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-sky-300 hover:shadow-md transition-all flex items-center gap-3.5"
-        >
-          <div className="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-600 group-hover:text-white transition-all shadow-xs">
-            <Store className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-xl font-black text-slate-900 tracking-tight">
-              {data.storesCount}
+        <motion.div whileHover="hover" whileTap="tap" variants={cardHoverMotion}>
+          <Link
+            href={`/client/${tenantSlug}/website/stores${querySuffix}`}
+            className="group p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-sky-300 hover:shadow-xs transition-all flex items-center gap-3.5 h-full"
+          >
+            <div className="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:bg-sky-600 group-hover:text-white transition-all shadow-2xs shrink-0">
+              <Store className="w-5 h-5" />
             </div>
-            <div className="text-xs font-semibold text-slate-600">Store Locations</div>
-          </div>
-        </Link>
+            <div>
+              <div className="text-xl font-bold text-slate-900 tracking-tight tabular-nums">
+                <AnimatedNumber value={data.storesCount} />
+              </div>
+              <div className="text-xs font-semibold text-slate-600">Store Locations</div>
+            </div>
+          </Link>
+        </motion.div>
 
-        <Link
-          href={`/client/${tenantSlug}/website/products${querySuffix}`}
-          className="group p-4 rounded-2xl bg-white border border-purple-200/80 hover:border-purple-300 hover:shadow-md transition-all flex items-center gap-3.5"
-        >
-          <div className="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-purple-600 group-hover:text-white transition-all shadow-xs">
-            <Package className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-xl font-black text-slate-900 tracking-tight">
-              {data.productsCount}
+        <motion.div whileHover="hover" whileTap="tap" variants={cardHoverMotion}>
+          <Link
+            href={`/client/${tenantSlug}/website/products${querySuffix}`}
+            className="group p-4 rounded-2xl bg-white border border-purple-200/80 hover:border-purple-300 hover:shadow-xs transition-all flex items-center gap-3.5 h-full"
+          >
+            <div className="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition-all shadow-2xs shrink-0">
+              <Package className="w-5 h-5" />
             </div>
-            <div className="text-xs font-semibold text-slate-600">Catalog Products</div>
-          </div>
-        </Link>
+            <div>
+              <div className="text-xl font-bold text-slate-900 tracking-tight tabular-nums">
+                <AnimatedNumber value={data.productsCount} />
+              </div>
+              <div className="text-xs font-semibold text-slate-600">Catalog Products</div>
+            </div>
+          </Link>
+        </motion.div>
 
-        <Link
-          href={`/client/${tenantSlug}/website/domains${querySuffix}`}
-          className="group p-4 rounded-2xl bg-white border border-emerald-200/80 hover:border-emerald-300 hover:shadow-md transition-all flex items-center gap-3.5"
-        >
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white transition-all shadow-xs">
-            <Globe className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-sm font-black text-slate-900 tracking-tight truncate">
-              {data.primaryDomain ? 'Domain Active' : 'Unlinked'}
+        <motion.div whileHover="hover" whileTap="tap" variants={cardHoverMotion}>
+          <Link
+            href={`/client/${tenantSlug}/website/domains${querySuffix}`}
+            className="group p-4 rounded-2xl bg-white border border-emerald-200/80 hover:border-emerald-300 hover:shadow-xs transition-all flex items-center gap-3.5 h-full"
+          >
+            <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-all shadow-2xs shrink-0">
+              <Globe className="w-5 h-5" />
             </div>
-            <div className="text-xs font-semibold text-slate-600 truncate">
-              {data.primaryDomain || 'Attach Domain'}
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-slate-900 tracking-tight truncate">
+                {data.primaryDomain ? 'Domain Active' : 'Unlinked'}
+              </div>
+              <div className="text-xs font-semibold text-slate-600 truncate">
+                {data.primaryDomain || 'Attach Domain'}
+              </div>
             </div>
-          </div>
-        </Link>
-      </div>
+          </Link>
+        </motion.div>
+      </AnimatedSection>
 
       {/* ── 2. Middle Row: Website Health & Setup Progress ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

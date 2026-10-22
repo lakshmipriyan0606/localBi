@@ -49,18 +49,17 @@ function GscHelpIcon({ className = 'w-3.5 h-3.5' }: { className?: string }) {
   );
 }
 
-function GscCheckbox({ checked, color = 'white' }: { checked: boolean; color?: string }) {
+function GscCheckbox({ checked, color }: { checked: boolean; color?: string }) {
   return (
     <div
-      className={`w-3.5 h-3.5 rounded-[2px] flex items-center justify-center transition-all ${
+      className={`w-3.5 h-3.5 rounded-[3px] flex items-center justify-center transition-all ${
         checked
-          ? color === 'white'
-            ? 'bg-transparent border border-white text-white'
-            : 'bg-[#0f9d58] border border-[#0f9d58] text-white'
-          : 'bg-white border border-[#70757a]'
+          ? 'bg-slate-900 text-white'
+          : 'bg-white border border-slate-300'
       }`}
+      style={checked && color ? { backgroundColor: color, borderColor: color } : {}}
     >
-      {checked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+      {checked && <Check className="w-2.5 h-2.5 stroke-[3] text-white" />}
     </div>
   );
 }
@@ -334,58 +333,61 @@ export function PageIndexingView({ tenantSlug, propertyUrl }: PageIndexingViewPr
       </div>
 
       {/* ── Official Google Search Console Main Card with Top Docked Tabs & Chart ── */}
-      <div className="rounded-2xl border border-[#dadce0] bg-white overflow-hidden shadow-xs">
-        {/* Top Docked Tabs (Flush with Card Header like GSC) */}
-        <div className="flex items-stretch border-b border-[#dadce0] bg-white">
-          {/* Tab 1: Not indexed (Solid Grey #70757a when selected) */}
+      <div className="rounded-xl border border-slate-200/90 bg-white overflow-hidden shadow-xs">
+        {/* Top Docked Tabs */}
+        <div className="flex items-stretch border-b border-slate-200/90 bg-slate-50/50">
+          {/* Tab 1: Not indexed */}
           <button
             type="button"
             onClick={() => setShowNotIndexed(!showNotIndexed)}
-            className={`w-36 sm:w-44 p-4 sm:p-5 text-left border-r border-[#dadce0] transition-colors cursor-pointer select-none ${
+            className={`w-36 sm:w-44 p-4 sm:p-5 text-left border-r border-slate-200/90 transition-all cursor-pointer select-none relative ${
               showNotIndexed
-                ? 'bg-[#70757a] text-white'
-                : 'bg-white text-[#70757a] hover:bg-[#f8f9fa]'
+                ? 'bg-white text-slate-900 border-t-2 border-t-slate-500 shadow-2xs'
+                : 'bg-transparent text-slate-500 hover:bg-slate-100/60'
             }`}
           >
             <div className="flex items-center justify-between gap-1 mb-2">
               <div className="flex items-center gap-2">
-                <GscCheckbox checked={showNotIndexed} color="white" />
-                <span className="text-xs font-medium tracking-tight">Not indexed</span>
+                <GscCheckbox checked={showNotIndexed} color={showNotIndexed ? '#475569' : undefined} />
+                <span className="text-xs font-semibold tracking-tight">Not indexed</span>
               </div>
-              <GscHelpIcon className={`w-3.5 h-3.5 ${showNotIndexed ? 'text-white/80' : 'text-[#70757a]'}`} />
+              <GscHelpIcon className="w-3.5 h-3.5 text-slate-400" />
             </div>
-            <div className="text-3xl sm:text-4xl font-normal tracking-tight mb-1">
+            <div className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
               {notIndexedCount}
             </div>
-            <div className={`text-xs ${showNotIndexed ? 'text-white/90' : 'text-[#70757a]'}`}>
-              No reasons
+            <div className="text-[11.5px] text-slate-500 mt-0.5">
+              No critical issues
             </div>
           </button>
 
-          {/* Tab 2: Indexed (Solid Emerald Green #0f9d58 when selected) */}
+          {/* Tab 2: Indexed */}
           <button
             type="button"
             onClick={() => setShowIndexed(!showIndexed)}
-            className={`w-36 sm:w-44 p-4 sm:p-5 text-left border-r border-[#dadce0] transition-colors cursor-pointer select-none ${
+            className={`w-36 sm:w-44 p-4 sm:p-5 text-left border-r border-slate-200/90 transition-all cursor-pointer select-none relative ${
               showIndexed
-                ? 'bg-[#0f9d58] text-white'
-                : 'bg-white text-[#0f9d58] hover:bg-[#f8f9fa]'
+                ? 'bg-white text-slate-900 border-t-2 border-t-emerald-600 shadow-2xs'
+                : 'bg-transparent text-slate-500 hover:bg-slate-100/60'
             }`}
           >
             <div className="flex items-center justify-between gap-1 mb-2">
               <div className="flex items-center gap-2">
-                <GscCheckbox checked={showIndexed} color="white" />
-                <span className="text-xs font-medium tracking-tight">Indexed</span>
+                <GscCheckbox checked={showIndexed} color={showIndexed ? '#059669' : undefined} />
+                <span className="text-xs font-semibold tracking-tight">Indexed</span>
               </div>
-              <GscHelpIcon className={`w-3.5 h-3.5 ${showIndexed ? 'text-white/80' : 'text-[#0f9d58]'}`} />
+              <GscHelpIcon className="w-3.5 h-3.5 text-slate-400" />
             </div>
-            <div className="text-3xl sm:text-4xl font-normal tracking-tight">
+            <div className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
               {indexedCount}
+            </div>
+            <div className="text-[11.5px] text-slate-500 mt-0.5">
+              Available in Google
             </div>
           </button>
 
           {/* Spacer to the right */}
-          <div className="flex-1 bg-white" />
+          <div className="flex-1 bg-slate-50/50" />
         </div>
 
         {/* Card Body: Impressions Checkbox, Chart Controls, and Chart */}
@@ -470,31 +472,31 @@ export function PageIndexingView({ tenantSlug, propertyUrl }: PageIndexingViewPr
               <ResponsiveContainer width="100%" height={270}>
                 <ComposedChart
                   data={timeline}
-                  margin={{ top: 10, right: showImpressions ? 25 : 15, left: -20, bottom: 10 }}
+                  margin={{ top: 10, right: showImpressions ? 25 : 15, left: 0, bottom: 10 }}
                   barCategoryGap={0}
                   barGap={0}
                 >
                   <defs>
                     <linearGradient id="gscIndexedGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#0f9d58" stopOpacity={0.88} />
-                      <stop offset="90%" stopColor="#0f9d58" stopOpacity={0.35} />
+                      <stop offset="0%" stopColor="#059669" stopOpacity={0.88} />
+                      <stop offset="90%" stopColor="#059669" stopOpacity={0.25} />
                     </linearGradient>
                     <linearGradient id="gscNotIndexedGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#70757a" stopOpacity={0.8} />
-                      <stop offset="90%" stopColor="#70757a" stopOpacity={0.25} />
+                      <stop offset="0%" stopColor="#64748B" stopOpacity={0.8} />
+                      <stop offset="90%" stopColor="#64748B" stopOpacity={0.25} />
                     </linearGradient>
                     <linearGradient id="gscImpressionsGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.35} />
-                      <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0.0} />
+                      <stop offset="0%" stopColor="#4F46E5" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#4F46E5" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
 
-                  <CartesianGrid strokeDasharray="0 0" vertical={false} stroke="#f1f3f4" />
+                  <CartesianGrid strokeDasharray="0 0" vertical={false} stroke="#f1f5f9" />
                   <XAxis
                     dataKey="label"
                     tickLine={false}
-                    axisLine={{ stroke: '#dadce0' }}
-                    tick={{ fontSize: 11, fill: '#70757a', fontFamily: 'Roboto, sans-serif' }}
+                    axisLine={{ stroke: '#e2e8f0' }}
+                    tick={{ fontSize: 11, fill: '#64748b' }}
                     interval={10}
                   />
                   <YAxis
@@ -504,8 +506,8 @@ export function PageIndexingView({ tenantSlug, propertyUrl }: PageIndexingViewPr
                     allowDecimals={false}
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fontSize: 11, fill: '#70757a', fontFamily: 'Roboto, sans-serif' }}
-                    width={35}
+                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    width={44}
                   />
                   {showImpressions && (
                     <YAxis

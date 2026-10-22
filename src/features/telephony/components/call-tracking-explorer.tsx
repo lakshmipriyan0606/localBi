@@ -1,6 +1,14 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { AnimatedNumber, AnimatedSection } from '@/components/motion';
+import {
+  SPRING_LAYOUT,
+  tabPanelVariants,
+  backdropVariants,
+  dialogScaleVariants,
+} from '@/components/motion/motion-presets';
 import {
   PhoneCall,
   PhoneForwarded,
@@ -78,6 +86,18 @@ export function CallTrackingExplorer({
   const [forwardingStoreId, setForwardingStoreId] = useState('');
   const [newDestinationPhone, setNewDestinationPhone] = useState('');
   const [isUpdatingForwarding, setIsUpdatingForwarding] = useState(false);
+
+  // Close modals on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsProvisionOpen(false);
+        setIsForwardingOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // Load Dashboard Data
   const loadDashboardData = useCallback(async () => {
@@ -273,189 +293,235 @@ export function CallTrackingExplorer({
   return (
     <div className="space-y-6">
       {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+      <AnimatedSection zone="header" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs">
         <div>
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80 flex items-center justify-center shadow-2xs">
               <PhoneCall className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-900">
+              <h1 className="text-xl font-bold text-slate-900 tracking-tight">
                 Call Tracking & Telephony Attribution
               </h1>
-              <p className="text-sm text-slate-500">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Real inbound calls, store forwarding numbers, and click-to-call conversion
               </p>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Brand Filter */}
-          {/* Brand Selector - Commented out per client feedback: Brand selection is handled globally via the top header. Uncomment if local selection is needed.
-          {brands.length > 1 && (
-            <div className="flex items-center gap-2">
-              <Building className="w-4 h-4 text-slate-400" />
-              <select
-                aria-label="Filter by Brand"
-                value={selectedBrandId}
-                onChange={(e) => setSelectedBrandId(e.target.value)}
-                className="text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              >
-                {brands.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-          */}
-
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={loadDashboardData}
             disabled={isLoading}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg shadow-2xs transition-colors cursor-pointer"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
 
           <button
             onClick={handleExportCsv}
             disabled={isExporting}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg shadow-2xs transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg shadow-2xs transition-colors cursor-pointer"
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-3.5 h-3.5" />
             {isExporting ? 'Exporting...' : 'Export CSV'}
           </button>
 
           <button
             onClick={() => setIsProvisionOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-2xs transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-lg shadow-xs transition-all cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             Assign Virtual Number
+          </button>
+        </div>
+      </AnimatedSection>
+
+      {/* Navigation Tabs */}
+      <div className="rounded-xl border border-slate-200/90 bg-slate-100/70 p-1 shadow-2xs">
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth">
+          <button
+            onClick={() => setActiveTab('overview')}
+            className={`relative flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              activeTab === 'overview'
+                ? 'text-indigo-700 font-bold'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+            }`}
+          >
+            {activeTab === 'overview' && (
+              <motion.div
+                layoutId="active-telephony-tab"
+                className="absolute inset-0 rounded-lg bg-white shadow-xs border border-slate-200/90 pointer-events-none"
+                transition={SPRING_LAYOUT}
+              />
+            )}
+            <PhoneIncoming className="relative z-10 w-4 h-4 text-indigo-600" />
+            <span className="relative z-10">Overview & KPIs</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('calls')}
+            className={`relative flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              activeTab === 'calls'
+                ? 'text-indigo-700 font-bold'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+            }`}
+          >
+            {activeTab === 'calls' && (
+              <motion.div
+                layoutId="active-telephony-tab"
+                className="absolute inset-0 rounded-lg bg-white shadow-xs border border-slate-200/90 pointer-events-none"
+                transition={SPRING_LAYOUT}
+              />
+            )}
+            <PhoneCall className="relative z-10 w-4 h-4 text-indigo-600" />
+            <span className="relative z-10">Live Call Logs</span>
+            <span className="relative z-10 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/60 font-mono font-bold">
+              {callsPagination.total}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('numbers')}
+            className={`relative flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              activeTab === 'numbers'
+                ? 'text-indigo-700 font-bold'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+            }`}
+          >
+            {activeTab === 'numbers' && (
+              <motion.div
+                layoutId="active-telephony-tab"
+                className="absolute inset-0 rounded-lg bg-white shadow-xs border border-slate-200/90 pointer-events-none"
+                transition={SPRING_LAYOUT}
+              />
+            )}
+            <PhoneForwarded className="relative z-10 w-4 h-4 text-indigo-600" />
+            <span className="relative z-10">Store Numbers</span>
+            <span className="relative z-10 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/60 font-mono font-bold">
+              {virtualNumbers.length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('funnel')}
+            className={`relative flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              activeTab === 'funnel'
+                ? 'text-indigo-700 font-bold'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+            }`}
+          >
+            {activeTab === 'funnel' && (
+              <motion.div
+                layoutId="active-telephony-tab"
+                className="absolute inset-0 rounded-lg bg-white shadow-xs border border-slate-200/90 pointer-events-none"
+                transition={SPRING_LAYOUT}
+              />
+            )}
+            <Filter className="relative z-10 w-4 h-4 text-indigo-600" />
+            <span className="relative z-10">Click vs Call Funnel</span>
           </button>
         </div>
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="flex border-b border-slate-200 bg-white px-6 rounded-t-xl">
-        <button
-          onClick={() => setActiveTab('overview')}
-          className={`py-3.5 px-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
-            activeTab === 'overview'
-              ? 'border-emerald-600 text-emerald-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
-          }`}
-        >
-          <PhoneIncoming className="w-4 h-4" /> Overview & KPIs
-        </button>
-        <button
-          onClick={() => setActiveTab('calls')}
-          className={`py-3.5 px-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
-            activeTab === 'calls'
-              ? 'border-emerald-600 text-emerald-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
-          }`}
-        >
-          <PhoneCall className="w-4 h-4" /> Live Call Logs ({callsPagination.total})
-        </button>
-        <button
-          onClick={() => setActiveTab('numbers')}
-          className={`py-3.5 px-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
-            activeTab === 'numbers'
-              ? 'border-emerald-600 text-emerald-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
-          }`}
-        >
-          <PhoneForwarded className="w-4 h-4" /> Store Numbers ({virtualNumbers.length})
-        </button>
-        <button
-          onClick={() => setActiveTab('funnel')}
-          className={`py-3.5 px-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
-            activeTab === 'funnel'
-              ? 'border-emerald-600 text-emerald-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
-          }`}
-        >
-          <Filter className="w-4 h-4" /> Click vs Call Funnel
-        </button>
-      </div>
-
       {/* Error Banner */}
       {error && (
-        <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 flex items-center gap-3">
+        <div className="p-4 bg-rose-50 border border-rose-200/80 rounded-xl text-rose-700 flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-rose-500 shrink-0" />
-          <p className="text-sm font-medium">{error}</p>
+          <p className="text-xs font-medium">{error}</p>
         </div>
       )}
 
-      {/* TAB 1: OVERVIEW */}
-      {activeTab === 'overview' && (
-        <div className="space-y-6">
+      {/* Tab Panels */}
+      <AnimatePresence mode="wait">
+        {activeTab === 'overview' && (
+          <motion.div
+            key="overview"
+            variants={tabPanelVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="space-y-6"
+          >
           {/* Key Metric Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-              <div className="flex items-center justify-between text-slate-500 text-sm mb-2">
-                <span>Total Inbound Calls</span>
-                <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600">
+            <motion.div
+              whileHover={{ y: -1.5 }}
+              whileTap={{ scale: 0.99 }}
+              className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all"
+            >
+              <div className="flex items-center justify-between text-slate-500 text-xs mb-2">
+                <span className="font-semibold uppercase tracking-wider text-[11px]">Total Inbound Calls</span>
+                <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                   <PhoneCall className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-3xl font-extrabold text-slate-900">
-                {summary ? summary.totalCalls.toLocaleString() : '0'}
+              <div className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+                <AnimatedNumber value={summary ? summary.totalCalls : 0} />
               </div>
               <div className="mt-2 text-xs text-slate-500">
-                Answered: <span className="font-semibold text-emerald-600">{summary?.answeredCalls || 0}</span> · Missed: <span className="font-semibold text-rose-600">{summary?.missedCalls || 0}</span>
+                Answered: <span className="font-semibold text-emerald-700">{summary?.answeredCalls || 0}</span> · Missed: <span className="font-semibold text-rose-700">{summary?.missedCalls || 0}</span>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-              <div className="flex items-center justify-between text-slate-500 text-sm mb-2">
-                <span>Answer Rate</span>
-                <div className="p-2 rounded-lg bg-blue-50 text-blue-600">
+            <motion.div
+              whileHover={{ y: -1.5 }}
+              whileTap={{ scale: 0.99 }}
+              className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all"
+            >
+              <div className="flex items-center justify-between text-slate-500 text-xs mb-2">
+                <span className="font-semibold uppercase tracking-wider text-[11px]">Answer Rate</span>
+                <div className="p-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200/60">
                   <CheckCircle2 className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-3xl font-extrabold text-slate-900">
-                {summary ? `${summary.answerRatePercentage}%` : '0%'}
+              <div className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+                <AnimatedNumber value={summary ? summary.answerRatePercentage : 0} unit="percentRaw" decimals={0} />
               </div>
               <div className="mt-2 text-xs text-slate-500">
                 Of total calls connected & answered
               </div>
-            </div>
+            </motion.div>
 
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-              <div className="flex items-center justify-between text-slate-500 text-sm mb-2">
-                <span>Avg Talk Duration</span>
-                <div className="p-2 rounded-lg bg-purple-50 text-purple-600">
+            <motion.div
+              whileHover={{ y: -1.5 }}
+              whileTap={{ scale: 0.99 }}
+              className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all"
+            >
+              <div className="flex items-center justify-between text-slate-500 text-xs mb-2">
+                <span className="font-semibold uppercase tracking-wider text-[11px]">Avg Talk Duration</span>
+                <div className="p-1.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200/60">
                   <Clock className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-3xl font-extrabold text-slate-900">
+              <div className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
                 {summary ? formatDuration(summary.avgTalkDurationSeconds) : '0s'}
               </div>
               <div className="mt-2 text-xs text-slate-500">
                 Overall avg: {summary ? formatDuration(summary.avgDurationSeconds) : '0s'}
               </div>
-            </div>
+            </motion.div>
 
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-              <div className="flex items-center justify-between text-slate-500 text-sm mb-2">
-                <span>Unique Callers</span>
-                <div className="p-2 rounded-lg bg-indigo-50 text-indigo-600">
+            <motion.div
+              whileHover={{ y: -1.5 }}
+              whileTap={{ scale: 0.99 }}
+              className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all"
+            >
+              <div className="flex items-center justify-between text-slate-500 text-xs mb-2">
+                <span className="font-semibold uppercase tracking-wider text-[11px]">Unique Callers</span>
+                <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200/60">
                   <Users className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-3xl font-extrabold text-slate-900">
-                {summary ? summary.uniqueCallersCount.toLocaleString() : '0'}
+              <div className="text-3xl font-extrabold text-slate-900 tabular-nums">
+                <AnimatedNumber value={summary ? summary.uniqueCallersCount : 0} />
               </div>
               <div className="mt-2 text-xs text-slate-500">
                 Distinct callers with masked PII
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* Click-to-Call Conversion Funnel Card */}
@@ -571,12 +637,20 @@ export function CallTrackingExplorer({
               )}
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* TAB 2: LIVE CALL LOGS */}
       {activeTab === 'calls' && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+        <motion.div
+          key="calls"
+          variants={tabPanelVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="space-y-6"
+        >
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
           <div className="p-4 border-b border-slate-200 flex items-center justify-between">
             <h2 className="font-bold text-slate-900 text-sm">Inbound Telephony Records</h2>
             <div className="text-xs text-slate-500 flex items-center gap-1.5">
@@ -670,11 +744,19 @@ export function CallTrackingExplorer({
             </div>
           )}
         </div>
-      )}
+      </motion.div>
+    )}
 
       {/* TAB 3: STORE NUMBERS & FORWARDING */}
       {activeTab === 'numbers' && (
-        <div className="space-y-6">
+        <motion.div
+          key="numbers"
+          variants={tabPanelVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="space-y-6"
+        >
           <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center justify-between">
               <div>
@@ -773,12 +855,19 @@ export function CallTrackingExplorer({
               </table>
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* TAB 4: FUNNEL BREAKDOWN */}
       {activeTab === 'funnel' && (
-        <div className="space-y-6">
+        <motion.div
+          key="funnel"
+          variants={tabPanelVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="space-y-6"
+        >
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs">
             <h2 className="text-base font-bold text-slate-900 mb-4">
               Store-by-Store Call Attribution & Answer Rates
@@ -833,117 +922,150 @@ export function CallTrackingExplorer({
               </table>
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* PROVISION NUMBER MODAL */}
-      {isProvisionOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <h3 className="text-lg font-bold text-slate-900">Assign Virtual Tracking Number</h3>
-            <p className="text-xs text-slate-500">
-              Provision a virtual number and map it to a physical store location. Calls will forward automatically.
-            </p>
+      <AnimatePresence>
+        {isProvisionOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              variants={backdropVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs"
+              onClick={() => setIsProvisionOpen(false)}
+            />
+            <motion.div
+              variants={dialogScaleVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200/90 space-y-4 z-10"
+            >
+              <h3 className="text-base font-bold text-slate-900">Assign Virtual Tracking Number</h3>
+              <p className="text-xs text-slate-500">
+                Provision a virtual number and map it to a physical store location. Calls will forward automatically.
+              </p>
 
-            <form onSubmit={handleProvision} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Select Store Location
-                </label>
-                <select
-                  value={provisionStoreId}
-                  onChange={(e) => setProvisionStoreId(e.target.value)}
-                  className="w-full text-sm border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-emerald-500"
-                  required
-                >
-                  <option value="">-- Choose Store --</option>
-                  {stores.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name} ({s.city})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <form onSubmit={handleProvision} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Select Store Location
+                  </label>
+                  <select
+                    value={provisionStoreId}
+                    onChange={(e) => setProvisionStoreId(e.target.value)}
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
+                    required
+                  >
+                    <option value="">-- Choose Store --</option>
+                    {stores.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name} ({s.city})
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Virtual Tracking Phone Number (E.164)
-                </label>
-                <input
-                  type="text"
-                  value={provisionPhone}
-                  onChange={(e) => setProvisionPhone(e.target.value)}
-                  placeholder="+914441002000"
-                  className="w-full text-sm border border-slate-300 rounded-lg p-2.5 font-mono focus:ring-2 focus:ring-emerald-500"
-                  required
-                />
-              </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Virtual Tracking Phone Number (E.164)
+                  </label>
+                  <input
+                    type="text"
+                    value={provisionPhone}
+                    onChange={(e) => setProvisionPhone(e.target.value)}
+                    placeholder="+914441002000"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 font-mono bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
+                    required
+                  />
+                </div>
 
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsProvisionOpen(false)}
-                  className="px-4 py-2 text-sm text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isProvisioning}
-                  className="px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg disabled:opacity-50"
-                >
-                  {isProvisioning ? 'Provisioning...' : 'Provision & Assign'}
-                </button>
-              </div>
-            </form>
+                <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => setIsProvisionOpen(false)}
+                    className="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isProvisioning}
+                    className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-lg shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+                  >
+                    {isProvisioning ? 'Provisioning...' : 'Provision & Assign'}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* UPDATE FORWARDING MODAL */}
-      {isForwardingOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <h3 className="text-lg font-bold text-slate-900">Update Forwarding Destination</h3>
-            <p className="text-xs text-slate-500">
-              Update the real store destination phone number where incoming calls to this tracking number are answered.
-            </p>
+      <AnimatePresence>
+        {isForwardingOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              variants={backdropVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs"
+              onClick={() => setIsForwardingOpen(false)}
+            />
+            <motion.div
+              variants={dialogScaleVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200/90 space-y-4 z-10"
+            >
+              <h3 className="text-base font-bold text-slate-900">Update Forwarding Destination</h3>
+              <p className="text-xs text-slate-500">
+                Update the real store destination phone number where incoming calls to this tracking number are answered.
+              </p>
 
-            <form onSubmit={handleUpdateForwarding} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  New Destination Phone Number (E.164)
-                </label>
-                <input
-                  type="text"
-                  value={newDestinationPhone}
-                  onChange={(e) => setNewDestinationPhone(e.target.value)}
-                  placeholder="+919840155667"
-                  className="w-full text-sm border border-slate-300 rounded-lg p-2.5 font-mono focus:ring-2 focus:ring-emerald-500"
-                  required
-                />
-              </div>
+              <form onSubmit={handleUpdateForwarding} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    New Destination Phone Number (E.164)
+                  </label>
+                  <input
+                    type="text"
+                    value={newDestinationPhone}
+                    onChange={(e) => setNewDestinationPhone(e.target.value)}
+                    placeholder="+919840155667"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 font-mono bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
+                    required
+                  />
+                </div>
 
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsForwardingOpen(false)}
-                  className="px-4 py-2 text-sm text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isUpdatingForwarding}
-                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-50"
-                >
-                  {isUpdatingForwarding ? 'Updating...' : 'Update Forwarding'}
-                </button>
-              </div>
-            </form>
+                <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => setIsForwardingOpen(false)}
+                    className="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isUpdatingForwarding}
+                    className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-lg shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+                  >
+                    {isUpdatingForwarding ? 'Updating...' : 'Update Forwarding'}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 }

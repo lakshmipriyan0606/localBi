@@ -7,6 +7,7 @@ import { DashboardMetricCard } from './dashboard-metric-card';
 import { GscPerformanceChart } from './gsc-performance-chart';
 import { GscSearchQueriesTable } from './gsc-search-queries-table';
 import type { OverviewDataDto } from '@/modules/overview/overview-service';
+import { AnimatedSection } from '@/components/motion/animated-section';
 
 interface GscSectionProps {
   tenantSlug: string;
@@ -141,7 +142,7 @@ export function GscSection({ tenantSlug, data, isConnected = false }: GscSection
       ) : (
         <>
           {/* Top Row: 4 KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-3">
+          <AnimatedSection zone="kpis" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-3">
             {gscCards.map((card) => (
               <DashboardMetricCard
                 key={card.key}
@@ -156,17 +157,17 @@ export function GscSection({ tenantSlug, data, isConnected = false }: GscSection
                 seed={card.seed}
               />
             ))}
-          </div>
+          </AnimatedSection>
 
           {/* Analytics Row: Search Trend + Top Queries */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+          <AnimatedSection zone="chart" className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
             <div className="lg:col-span-7 flex flex-col">
               <GscPerformanceChart trendData={data?.trendData} />
             </div>
             <div className="lg:col-span-5 flex flex-col">
               <GscSearchQueriesTable tenantSlug={tenantSlug} queries={data?.queries} />
             </div>
-          </div>
+          </AnimatedSection>
         </>
       )}
     </DashboardSection>

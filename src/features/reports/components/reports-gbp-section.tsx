@@ -67,7 +67,7 @@ export function ReportsGbpSection({
   });
 
   return (
-    <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all space-y-4">
+    <section className="rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all space-y-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>

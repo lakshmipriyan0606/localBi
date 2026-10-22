@@ -7,6 +7,7 @@ import { FilterBar, type ActiveFilterChip } from './filter-bar';
 import type { StatusType } from './status-badge';
 import type { DateRangePreset } from '@/shared/analytics/date-range';
 import type { ComparisonType } from '@/shared/analytics/comparison';
+import { AnimatedSection } from '@/components/motion/animated-section';
 
 export interface AnalyticsPageShellProps {
   // Page Header Props
@@ -68,44 +69,52 @@ export function AnalyticsPageShell({
 }: AnalyticsPageShellProps) {
   return (
     <div className={cn('space-y-6 max-w-[1600px] mx-auto pb-12', className)}>
-      {/* 1. Header */}
-      <AnalyticsPageHeader
-        title={title}
-        description={description}
-        breadcrumbs={breadcrumbs}
-        status={status}
-        statusLabel={statusLabel}
-        freshnessTimestamp={freshnessTimestamp}
-        primaryAction={primaryAction}
-        secondaryActions={secondaryActions}
-      />
+      {/* 1. Header & Filter Toolbar Zone */}
+      <AnimatedSection zone="header" className="space-y-4">
+        <AnalyticsPageHeader
+          title={title}
+          description={description}
+          breadcrumbs={breadcrumbs}
+          status={status}
+          statusLabel={statusLabel}
+          freshnessTimestamp={freshnessTimestamp}
+          primaryAction={primaryAction}
+          secondaryActions={secondaryActions}
+        />
+
+        {/* Filter Bar (if filters provided) */}
+        {(preset || filterControls || filterChips?.length) && (
+          <FilterBar
+            preset={preset}
+            startDate={startDate}
+            endDate={endDate}
+            onPresetChange={onPresetChange}
+            onCustomDateChange={onCustomDateChange}
+            comparison={comparison}
+            onComparisonChange={onComparisonChange}
+            showComparison={showComparison}
+            chips={filterChips}
+            onClearAllChips={onClearAllChips}
+            isBusy={isBusy}
+          >
+            {filterControls}
+          </FilterBar>
+        )}
+      </AnimatedSection>
 
       {/* 2. Optional Notification Banner */}
-      {banner && <div className="animate-in fade-in duration-200">{banner}</div>}
-
-      {/* 3. Filter Bar (if filters provided) */}
-      {(preset || filterControls || filterChips?.length) && (
-        <FilterBar
-          preset={preset}
-          startDate={startDate}
-          endDate={endDate}
-          onPresetChange={onPresetChange}
-          onCustomDateChange={onCustomDateChange}
-          comparison={comparison}
-          onComparisonChange={onComparisonChange}
-          showComparison={showComparison}
-          chips={filterChips}
-          onClearAllChips={onClearAllChips}
-          isBusy={isBusy}
-        >
-          {filterControls}
-        </FilterBar>
+      {banner && (
+        <AnimatedSection delay={0.04}>
+          {banner}
+        </AnimatedSection>
       )}
 
-      {/* 4. Page Content / Analytics Sections */}
-      <main className="space-y-6">
-        {children}
-      </main>
+      {/* 3. Page Content / Analytics Sections */}
+      <AnimatedSection zone="table" className="space-y-6">
+        <main className="space-y-6">
+          {children}
+        </main>
+      </AnimatedSection>
     </div>
   );
 }

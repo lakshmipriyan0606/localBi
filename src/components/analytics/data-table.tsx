@@ -22,6 +22,8 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { TableSkeleton } from './analytics-skeletons';
 import { AnalyticsEmptyState } from './analytics-empty-state';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { fadeInVariants, tableRowVariants } from '@/components/motion/motion-presets';
 
 export interface ColumnDef<T> {
   key: string;
@@ -90,6 +92,7 @@ export function DataTable<T>({
   emptyDescription,
   className,
 }: DataTableProps<T>) {
+  const shouldReduceMotion = useReducedMotion();
   const isFiltered = Boolean(searchQuery && searchQuery.trim().length > 0);
 
   return (
@@ -117,26 +120,58 @@ export function DataTable<T>({
       )}
 
       {/* Main Table Content */}
-      {isLoading ? (
-        <TableSkeleton rows={5} cols={columns.length} />
-      ) : isError ? (
-        <AnalyticsEmptyState
-          variant="ERROR"
-          title="Failed to Load Table Data"
-          description={errorMessage || 'An error occurred while loading this dataset.'}
-          onAction={onRetry}
-          actionText="Retry"
-        />
-      ) : data.length === 0 ? (
-        <AnalyticsEmptyState
-          variant={isFiltered ? 'FILTERED_EMPTY' : 'NO_DATA'}
-          title={emptyTitle}
-          description={emptyDescription}
-          onAction={isFiltered && onSearchChange ? () => onSearchChange('') : undefined}
-          actionText={isFiltered ? 'Clear Search' : undefined}
-        />
-      ) : (
-        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+      <AnimatePresence mode="wait">
+        {isLoading ? (
+          <motion.div
+            key="table-loading"
+            variants={fadeInVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
+            <TableSkeleton rows={5} cols={columns.length} />
+          </motion.div>
+        ) : isError ? (
+          <motion.div
+            key="table-error"
+            variants={fadeInVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
+            <AnalyticsEmptyState
+              variant="ERROR"
+              title="Failed to Load Table Data"
+              description={errorMessage || 'An error occurred while loading this dataset.'}
+              onAction={onRetry}
+              actionText="Retry"
+            />
+          </motion.div>
+        ) : data.length === 0 ? (
+          <motion.div
+            key="table-empty"
+            variants={fadeInVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
+            <AnalyticsEmptyState
+              variant={isFiltered ? 'FILTERED_EMPTY' : 'NO_DATA'}
+              title={emptyTitle}
+              description={emptyDescription}
+              onAction={isFiltered && onSearchChange ? () => onSearchChange('') : undefined}
+              actionText={isFiltered ? 'Clear Search' : undefined}
+            />
+          </motion.div>
+        ) : (
+          <motion.div
+            key="table-content"
+            variants={fadeInVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs"
+          >
           <Table>
             <TableHeader>
               <TableRow className="bg-slate-50/75 hover:bg-slate-50/75">
@@ -271,8 +306,9 @@ export function DataTable<T>({
               )}
             </div>
           )}
-        </div>
+        </motion.div>
       )}
-    </div>
-  );
+    </AnimatePresence>
+  </div>
+);
 }

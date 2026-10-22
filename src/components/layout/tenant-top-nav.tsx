@@ -102,10 +102,10 @@ export function TenantTopNav({
           <button
             type="button"
             onClick={() => setIntegrationsOpen(true)}
-            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50/80 text-[11px] font-semibold text-slate-700 hover:bg-indigo-50/60 hover:border-indigo-200 hover:text-indigo-800 transition-all cursor-pointer shadow-2xs"
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900 transition-all cursor-pointer shadow-xs"
             title="Google Accounts, Sync & Resource Mappings"
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <Plug className="w-3.5 h-3.5 text-slate-500" />
             <span>Google Integrations</span>
           </button>
 

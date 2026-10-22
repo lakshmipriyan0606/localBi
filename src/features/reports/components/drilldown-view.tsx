@@ -15,60 +15,30 @@ import { DrilldownVisualAnalytics } from './drilldown-visual-analytics';
 export type DrilldownVariant = 'overview' | 'pages' | 'queries' | 'countries' | 'devices';
 
 interface VariantConfig {
-  gradient: string;
-  iconBg: string;
-  pillBg: string;
-  pillText: string;
-  badgeBg: string;
   Icon: LucideIcon;
-  eyebrow: string;
+  title: string;
 }
 
 const VARIANT_CONFIG: Record<DrilldownVariant, VariantConfig> = {
   overview: {
-    gradient: 'from-indigo-600 via-violet-600 to-indigo-700',
-    iconBg: 'bg-white/20',
-    pillBg: 'bg-indigo-100',
-    pillText: 'text-indigo-700',
-    badgeBg: 'bg-indigo-100 text-indigo-800 border-indigo-200',
     Icon: TrendingUp,
-    eyebrow: 'Search Performance Overview',
+    title: 'Search Performance Overview',
   },
   pages: {
-    gradient: 'from-violet-600 via-purple-600 to-violet-700',
-    iconBg: 'bg-white/20',
-    pillBg: 'bg-violet-100',
-    pillText: 'text-violet-700',
-    badgeBg: 'bg-violet-100 text-violet-800 border-violet-200',
     Icon: FileText,
-    eyebrow: 'Landing Page Analytics',
+    title: 'Landing Pages',
   },
   queries: {
-    gradient: 'from-emerald-600 via-teal-600 to-emerald-700',
-    iconBg: 'bg-white/20',
-    pillBg: 'bg-emerald-100',
-    pillText: 'text-emerald-700',
-    badgeBg: 'bg-emerald-100 text-emerald-800 border-emerald-200',
     Icon: Hash,
-    eyebrow: 'Keyword & Query Research',
+    title: 'Search Queries',
   },
   countries: {
-    gradient: 'from-cyan-600 via-sky-600 to-blue-600',
-    iconBg: 'bg-white/20',
-    pillBg: 'bg-cyan-100',
-    pillText: 'text-cyan-700',
-    badgeBg: 'bg-cyan-100 text-cyan-800 border-cyan-200',
     Icon: Globe2,
-    eyebrow: 'Geographic Search Distribution',
+    title: 'Country / Region Performance',
   },
   devices: {
-    gradient: 'from-orange-500 via-amber-500 to-orange-600',
-    iconBg: 'bg-white/20',
-    pillBg: 'bg-orange-100',
-    pillText: 'text-orange-700',
-    badgeBg: 'bg-orange-100 text-orange-800 border-orange-200',
     Icon: Monitor,
-    eyebrow: 'Device Performance Breakdown',
+    title: 'Device Performance Breakdown',
   },
 };
 
@@ -314,22 +284,16 @@ export function DrilldownView<T>({
           )}
 
           {/* Data Table Section */}
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+          <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
               {/* Table Header matching mockups */}
               <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100 flex-shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-slate-50 text-slate-700 flex items-center justify-center border border-slate-200/80 flex-shrink-0">
                     <vc.Icon className="w-4 h-4" />
                   </div>
                   <div>
                     <h3 className="text-[14px] font-bold text-slate-900 leading-tight">
-                      {variant === 'devices'
-                        ? 'Device Performance Breakdown'
-                        : variant === 'countries'
-                        ? 'Country / Region Performance'
-                        : variant === 'pages'
-                        ? 'Landing Pages'
-                        : 'Search Queries'}
+                      {vc.title}
                     </h3>
                   </div>
                 </div>

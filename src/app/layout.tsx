@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { QueryProvider } from '@/providers/query-provider';
 import { ToastProvider } from '@/components/providers/toast-provider';
+import { LocalBiMotionProvider } from '@/components/motion/motion-config';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -25,8 +26,10 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen font-sans text-foreground antialiased selection:bg-indigo-100 selection:text-indigo-900" suppressHydrationWarning>
         <QueryProvider>
-          {children}
-          <ToastProvider />
+          <LocalBiMotionProvider>
+            {children}
+            <ToastProvider />
+          </LocalBiMotionProvider>
         </QueryProvider>
       </body>
     </html>

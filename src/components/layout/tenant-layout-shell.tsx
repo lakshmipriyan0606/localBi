@@ -41,7 +41,7 @@ export function TenantLayoutShell({
             {children}
           </div>
         ) : (
-          <div className="flex min-h-screen bg-[#F5F7FB] text-slate-900">
+          <div className="flex min-h-screen bg-[var(--canvas)] text-slate-900">
             {/* ── Sidebar ── */}
             <TenantSidebar
               tenant={tenant}

@@ -7,6 +7,7 @@ import { DashboardMetricCard } from './dashboard-metric-card';
 import { LocationPerformanceMap } from './location-performance-map';
 import { LocationRankingsTable } from './location-rankings-table';
 import type { OverviewDataDto } from '@/modules/overview/overview-service';
+import { AnimatedSection } from '@/components/motion/animated-section';
 
 interface WebAnalyticsSectionProps {
   tenantSlug: string;
@@ -133,7 +134,7 @@ export function WebAnalyticsSection({ tenantSlug, data, isConnected = false }: W
             </div>
           ) : (
             /* Top Row: 5 KPI Cards (Only when GA4 is mapped) */
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-3">
+            <AnimatedSection zone="kpis" className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-3">
               {webCards.map((card) => (
                 <DashboardMetricCard
                   key={card.key}
@@ -147,18 +148,18 @@ export function WebAnalyticsSection({ tenantSlug, data, isConnected = false }: W
                   seed={card.seed}
                 />
               ))}
-            </div>
+            </AnimatedSection>
           )}
 
           {/* Bottom Row: Location Map (7 cols) + Location Rankings (5 cols) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+          <AnimatedSection zone="chart" className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
             <div className="lg:col-span-7 flex flex-col">
               <LocationPerformanceMap locations={data?.locations} />
             </div>
             <div className="lg:col-span-5 flex flex-col">
               <LocationRankingsTable rankings={data?.rankings} />
             </div>
-          </div>
+          </AnimatedSection>
         </>
       )}
     </DashboardSection>

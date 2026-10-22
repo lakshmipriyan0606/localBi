@@ -11,6 +11,9 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { SeoAuthorityOverviewDto } from '../authority-types';
+import { motion } from 'motion/react';
+import { cardHoverMotion } from '@/components/motion/motion-presets';
+import { AnimatedSection, AnimatedNumber } from '@/components/motion';
 
 interface AuthorityOverviewTabProps {
   overview: SeoAuthorityOverviewDto | null;
@@ -68,9 +71,12 @@ export function AuthorityOverviewTab({
       )}
 
       {/* ── Overview Metrics Grid ── */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <AnimatedSection zone="kpis" staggerChildren className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Referring Domains */}
-        <div
+        <motion.div
+          whileHover="hover"
+          whileTap="tap"
+          variants={cardHoverMotion}
           onClick={() => onTabChange('domains')}
           className="cursor-pointer group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-indigo-300 hover:shadow-md"
         >
@@ -81,8 +87,8 @@ export function AuthorityOverviewTab({
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight text-slate-900">
-              {backlinks.referringDomains.toLocaleString()}
+            <span className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+              <AnimatedNumber value={backlinks.referringDomains} />
             </span>
             <span className="text-xs text-slate-500">unique domains</span>
           </div>
@@ -90,10 +96,13 @@ export function AuthorityOverviewTab({
             <ArrowUpRight className="h-3.5 w-3.5 mr-0.5" />
             <span>{backlinks.newLinksLast30Days} new links (30d)</span>
           </div>
-        </div>
+        </motion.div>
 
         {/* Total Active Backlinks */}
-        <div
+        <motion.div
+          whileHover="hover"
+          whileTap="tap"
+          variants={cardHoverMotion}
           onClick={() => onTabChange('backlinks')}
           className="cursor-pointer group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-indigo-300 hover:shadow-md"
         >
@@ -104,18 +113,21 @@ export function AuthorityOverviewTab({
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight text-slate-900">
-              {backlinks.totalBacklinks.toLocaleString()}
+            <span className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+              <AnimatedNumber value={backlinks.totalBacklinks} />
             </span>
             <span className="text-xs text-slate-500">active links</span>
           </div>
           <div className="mt-2 flex items-center text-xs text-slate-500">
             <span>{backlinks.lostLinksLast30Days} lost links (30d)</span>
           </div>
-        </div>
+        </motion.div>
 
         {/* Citation Health */}
-        <div
+        <motion.div
+          whileHover="hover"
+          whileTap="tap"
+          variants={cardHoverMotion}
           onClick={() => onTabChange('citations')}
           className="cursor-pointer group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-emerald-300 hover:shadow-md"
         >
@@ -126,8 +138,8 @@ export function AuthorityOverviewTab({
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight text-slate-900">
-              {citations.healthyListings}
+            <span className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+              <AnimatedNumber value={citations.healthyListings} />
             </span>
             <span className="text-xs text-slate-500">/ {citations.trackedListings} listings</span>
           </div>
@@ -135,10 +147,13 @@ export function AuthorityOverviewTab({
             <AlertTriangle className="h-3.5 w-3.5 mr-0.5" />
             <span>{citations.mismatchedListings} NAP mismatches</span>
           </div>
-        </div>
+        </motion.div>
 
         {/* Growth Opportunities */}
-        <div
+        <motion.div
+          whileHover="hover"
+          whileTap="tap"
+          variants={cardHoverMotion}
           onClick={() => onTabChange('opportunities')}
           className="cursor-pointer group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-purple-300 hover:shadow-md"
         >
@@ -149,16 +164,16 @@ export function AuthorityOverviewTab({
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight text-slate-900">
-              {backlinks.activeOpportunities + citations.confirmedMissingDirectories}
+            <span className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+              <AnimatedNumber value={backlinks.activeOpportunities + citations.confirmedMissingDirectories} />
             </span>
             <span className="text-xs text-slate-500">actionable items</span>
           </div>
           <div className="mt-2 flex items-center text-xs text-purple-600 font-medium">
             <span>{citations.confirmedMissingDirectories} missing directory profiles</span>
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </AnimatedSection>
 
       {/* ── Two Column Breakdown: Top Referring Domains & Competitor Gaps ── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

@@ -29,6 +29,8 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { BrandOption, useActiveBrand } from '@/providers/active-brand-context';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { dialogScaleVariants, backdropVariants, fadeInVariants } from '@/components/motion/motion-presets';
 
 export interface GlobalSearchDialogProps {
   open: boolean;
@@ -60,6 +62,7 @@ export function GlobalSearchDialog({
 }: GlobalSearchDialogProps) {
   const router = useRouter();
   const brandCtx = useActiveBrand();
+  const shouldReduceMotion = useReducedMotion();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -345,23 +348,33 @@ export function GlobalSearchDialog({
     }
   }, [selectedIndex]);
 
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Global Search and Navigation"
-        className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden animate-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={handleKeyDown}
-      >
-        {/* Search Input Bar */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-100 bg-slate-50/50">
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="global-search-backdrop"
+          variants={backdropVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-slate-900/40 backdrop-blur-xs"
+          onClick={onClose}
+        >
+          <motion.div
+            key="global-search-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Global Search and Navigation"
+            variants={shouldReduceMotion ? fadeInVariants : dialogScaleVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={handleKeyDown}
+          >
+            {/* Search Input Bar */}
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-100 bg-slate-50/50">
           <Search className="h-4 w-4 text-indigo-600 flex-shrink-0" />
           <input
             ref={inputRef}
@@ -451,33 +464,35 @@ export function GlobalSearchDialog({
           )}
         </div>
 
-        {/* Footer info bar */}
-        <div className="flex items-center justify-between px-4 py-2 border-t border-slate-100 bg-slate-50/70 text-[11px] text-slate-500">
-          <div className="flex items-center gap-3">
+          {/* Footer info bar */}
+          <div className="flex items-center justify-between px-4 py-2 border-t border-slate-100 bg-slate-50/70 text-[11px] text-slate-500">
+            <div className="flex items-center gap-3">
+              <span>
+                <kbd className="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200 text-[10px] text-slate-600 mr-1">
+                  ↑
+                </kbd>
+                <kbd className="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200 text-[10px] text-slate-600 mr-1">
+                  ↓
+                </kbd>
+                Navigate
+              </span>
+              <span>
+                <kbd className="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200 text-[10px] text-slate-600 mr-1">
+                  ↵
+                </kbd>
+                Select
+              </span>
+            </div>
             <span>
-              <kbd className="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200 text-[10px] text-slate-600 mr-1">
-                ↑
-              </kbd>
-              <kbd className="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200 text-[10px] text-slate-600 mr-1">
-                ↓
-              </kbd>
-              Navigate
-            </span>
-            <span>
-              <kbd className="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200 text-[10px] text-slate-600 mr-1">
-                ↵
-              </kbd>
-              Select
+              Active Brand:{' '}
+              <strong className="text-slate-700 font-semibold">
+                {brandCtx?.activeBrand?.name || 'All'}
+              </strong>
             </span>
           </div>
-          <span>
-            Active Brand:{' '}
-            <strong className="text-slate-700 font-semibold">
-              {brandCtx?.activeBrand?.name || 'All'}
-            </strong>
-          </span>
-        </div>
-      </div>
-    </div>
-  );
+        </motion.div>
+      </motion.div>
+    )}
+  </AnimatePresence>
+);
 }

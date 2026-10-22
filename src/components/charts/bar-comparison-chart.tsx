@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { StandardChartTooltip } from './chart-tooltip';
 import { AnalyticsFormatters } from '@/shared/analytics/formatters';
+import { useReducedMotion } from 'motion/react';
 
 export interface BarSeriesConfig {
   key: string;
@@ -44,6 +45,8 @@ export function BarComparisonChart({
   showLegend = true,
   className,
 }: BarComparisonChartProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <div className={className} style={{ width: '100%', height }}>
       <ResponsiveContainer width="100%" height="100%">
@@ -84,8 +87,8 @@ export function BarComparisonChart({
                 fill={color}
                 stackId={s.stackId}
                 radius={[4, 4, 0, 0]}
-                isAnimationActive={true}
-                animationDuration={350}
+                isAnimationActive={!shouldReduceMotion}
+                animationDuration={shouldReduceMotion ? 0 : 350}
               />
             );
           })}

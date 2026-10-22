@@ -184,22 +184,26 @@ export function PagesExplorer({
       ),
     },
     {
-      key: "trend",
-      header: "Trend",
+      key: "clicksChange",
+      header: "Change",
+      sortable: true,
       align: "right",
-      render: () => (
-        <div className="flex items-center justify-end">
-          <svg width="48" height="16" className="overflow-visible">
-            <path
-              d="M 0 12 Q 12 10 24 6 T 48 3"
-              fill="none"
-              stroke="#10B981"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
-      ),
+      render: (row) => {
+        if (typeof row.clicksChange !== 'number' || isNaN(row.clicksChange)) {
+          return <span className="text-slate-400 text-[11px]">—</span>;
+        }
+        const isPos = row.clicksChange > 0;
+        const isZero = row.clicksChange === 0;
+        return (
+          <span
+            className={`inline-flex items-center text-[11px] font-semibold tabular-nums ${
+              isZero ? 'text-slate-400' : isPos ? 'text-emerald-700' : 'text-rose-700'
+            }`}
+          >
+            {isPos ? `+${row.clicksChange}` : `${row.clicksChange}`}
+          </span>
+        );
+      },
     },
     {
       key: "actions",

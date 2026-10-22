@@ -77,6 +77,10 @@ export function DashboardSparkline({
     return { pathD: d, areaD: area, isFlat: false };
   }, [points]);
 
+  if (isFlat) {
+    return <div className={`w-full h-full ${className}`} style={{ height }} />;
+  }
+
   return (
     <div className={`w-full h-full flex items-end ${className}`} style={{ height }}>
       <svg
@@ -91,13 +95,12 @@ export function DashboardSparkline({
             <stop offset="100%" stopColor={color} stopOpacity="0.0" />
           </linearGradient>
         </defs>
-        {!isFlat && <path d={areaD} fill={`url(#${gradId})`} />}
+        <path d={areaD} fill={`url(#${gradId})`} />
         <path
           d={pathD}
           fill="none"
-          stroke={isFlat ? '#CBD5E1' : color}
-          strokeWidth={isFlat ? '1.5' : '2'}
-          strokeDasharray={isFlat ? '3 3' : undefined}
+          stroke={color}
+          strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
         />

@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Search,
-  Filter,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
@@ -13,17 +13,15 @@ import {
   Download,
   Eye,
   Trash2,
-  Pause,
-  Play,
   Radar,
-  Sparkles,
   MapPin,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
 } from 'lucide-react';
 import { KeywordPerformanceItemDto } from '@/modules/rank/keyword-service';
 import { notify } from '@/lib/notify';
+import { backdropVariants, dialogScaleVariants } from '@/components/motion/motion-presets';
+import { formatRankPosition } from '@/shared/lib/formatters';
 
 interface KeywordPerformanceTableProps {
   items: KeywordPerformanceItemDto[];
@@ -77,6 +75,18 @@ export function KeywordPerformanceTable({
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [deleteConfirmTerm, setDeleteConfirmTerm] = useState<string>('');
   const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    if (!deleteConfirmId) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDeleteConfirmId(null);
+        setDeleteConfirmTerm('');
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [deleteConfirmId]);
 
   // CSV Export
   const handleExportCsv = () => {
@@ -148,35 +158,35 @@ export function KeywordPerformanceTable({
       return <ArrowUpDown className="h-3 w-3 text-slate-400 opacity-60" />;
     }
     return sortDir === 'asc' ? (
-      <ArrowUp className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+      <ArrowUp className="h-3 w-3 text-indigo-600" />
     ) : (
-      <ArrowDown className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+      <ArrowDown className="h-3 w-3 text-indigo-600" />
     );
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs space-y-4">
       {/* Table Control Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Search className="h-4 w-4 text-emerald-500" />
+          <h3 className="text-base font-semibold text-slate-900 tracking-tight flex items-center gap-2">
+            <Search className="h-4 w-4 text-indigo-600" />
             Keyword Intelligence & Rankings
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Verified local search rankings combined with Google Search Console query telemetry
           </p>
         </div>
 
         {/* Global Export & Record Count */}
         <div className="flex items-center gap-2.5">
-          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <span className="text-xs text-slate-500 font-medium tabular-nums">
             Showing {items.length} of {total} keywords
           </span>
           <button
             onClick={handleExportCsv}
             disabled={items.length === 0}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 rounded-lg transition disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg shadow-xs transition active:scale-[0.98] disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" /> Export CSV
           </button>
@@ -187,13 +197,13 @@ export function KeywordPerformanceTable({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         {/* Search Input */}
         <div className="relative">
-          <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-3" />
+          <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-3 pointer-events-none" />
           <input
             type="text"
             placeholder="Search keywords or queries..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full text-xs pl-8 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="w-full text-xs pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
           />
         </div>
 
@@ -202,7 +212,7 @@ export function KeywordPerformanceTable({
           <select
             value={selectedSource}
             onChange={(e) => onSourceChange(e.target.value)}
-            className="w-full text-xs px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+            className="w-full text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:bg-white focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 font-medium transition-colors"
           >
             <option value="ALL">All Sources</option>
             <option value="MANUAL">Manual Addition</option>
@@ -216,7 +226,7 @@ export function KeywordPerformanceTable({
           <select
             value={selectedMovement}
             onChange={(e) => onMovementChange(e.target.value)}
-            className="w-full text-xs px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+            className="w-full text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:bg-white focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 font-medium transition-colors"
           >
             <option value="ALL">All Movements</option>
             <option value="IMPROVED">Improved (Rank Gained)</option>
@@ -232,7 +242,7 @@ export function KeywordPerformanceTable({
           <select
             value={selectedStatus}
             onChange={(e) => onStatusChange(e.target.value)}
-            className="w-full text-xs px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+            className="w-full text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:bg-white focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 font-medium transition-colors"
           >
             <option value="ALL">All Tracking Statuses</option>
             <option value="ACTIVE">Active Tracking Only</option>
@@ -242,13 +252,13 @@ export function KeywordPerformanceTable({
       </div>
 
       {/* Main Table */}
-      <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+      <div className="overflow-x-auto border border-slate-200/80 rounded-xl">
         <table className="w-full text-left text-xs">
-          <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+          <thead className="bg-slate-50 text-slate-600 border-b border-slate-200/80">
             <tr>
               <th
                 onClick={() => onSortChange('term')}
-                className="py-3 px-3.5 font-semibold cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition"
+                className="py-3 px-3.5 font-semibold cursor-pointer select-none hover:text-slate-900 transition"
               >
                 <div className="flex items-center gap-1.5">
                   <span>Keyword / Query</span>
@@ -259,7 +269,7 @@ export function KeywordPerformanceTable({
               <th className="py-3 px-3 font-semibold text-center">Status</th>
               <th
                 onClick={() => onSortChange('latestRank')}
-                className="py-3 px-3 font-semibold text-center cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition"
+                className="py-3 px-3 font-semibold text-center cursor-pointer select-none hover:text-slate-900 transition"
               >
                 <div className="flex items-center justify-center gap-1">
                   <span>Local Rank</span>
@@ -268,7 +278,7 @@ export function KeywordPerformanceTable({
               </th>
               <th
                 onClick={() => onSortChange('rankDelta')}
-                className="py-3 px-3 font-semibold text-center cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition"
+                className="py-3 px-3 font-semibold text-center cursor-pointer select-none hover:text-slate-900 transition"
               >
                 <div className="flex items-center justify-center gap-1">
                   <span>Movement</span>
@@ -277,7 +287,7 @@ export function KeywordPerformanceTable({
               </th>
               <th
                 onClick={() => onSortChange('gscClicks')}
-                className="py-3 px-3 font-semibold text-right cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition"
+                className="py-3 px-3 font-semibold text-right cursor-pointer select-none hover:text-slate-900 transition"
               >
                 <div className="flex items-center justify-end gap-1">
                   <span>GSC Clicks</span>
@@ -286,7 +296,7 @@ export function KeywordPerformanceTable({
               </th>
               <th
                 onClick={() => onSortChange('gscImpressions')}
-                className="py-3 px-3 font-semibold text-right cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition"
+                className="py-3 px-3 font-semibold text-right cursor-pointer select-none hover:text-slate-900 transition"
               >
                 <div className="flex items-center justify-end gap-1">
                   <span>GSC Imp.</span>
@@ -295,7 +305,7 @@ export function KeywordPerformanceTable({
               </th>
               <th
                 onClick={() => onSortChange('gscCtr')}
-                className="py-3 px-3 font-semibold text-right cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition"
+                className="py-3 px-3 font-semibold text-right cursor-pointer select-none hover:text-slate-900 transition"
               >
                 <div className="flex items-center justify-end gap-1">
                   <span>CTR</span>
@@ -304,7 +314,7 @@ export function KeywordPerformanceTable({
               </th>
               <th
                 onClick={() => onSortChange('gscAvgPosition')}
-                className="py-3 px-3 font-semibold text-center cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition"
+                className="py-3 px-3 font-semibold text-center cursor-pointer select-none hover:text-slate-900 transition"
               >
                 <div className="flex items-center justify-center gap-1">
                   <span>GSC Pos.</span>
@@ -314,7 +324,7 @@ export function KeywordPerformanceTable({
               <th className="py-3 px-3 font-semibold text-center">Stores</th>
               <th
                 onClick={() => onSortChange('lastCheckedAt')}
-                className="py-3 px-3 font-semibold text-right cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition"
+                className="py-3 px-3 font-semibold text-right cursor-pointer select-none hover:text-slate-900 transition"
               >
                 <div className="flex items-center justify-end gap-1">
                   <span>Last Scanned</span>
@@ -324,12 +334,12 @@ export function KeywordPerformanceTable({
               <th className="py-3 px-3 font-semibold text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          <tbody className="divide-y divide-slate-100">
             {isLoading ? (
               <tr>
                 <td colSpan={12} className="py-12 text-center text-slate-400">
                   <div className="flex items-center justify-center gap-2">
-                    <Search className="h-4 w-4 animate-spin text-emerald-500" />
+                    <Search className="h-4 w-4 animate-spin text-indigo-600" />
                     <span>Loading keywords performance...</span>
                   </div>
                 </td>
@@ -338,8 +348,8 @@ export function KeywordPerformanceTable({
               <tr>
                 <td colSpan={12} className="py-12 text-center text-slate-400">
                   <div className="max-w-sm mx-auto">
-                    <Search className="h-8 w-8 text-slate-300 dark:text-slate-700 mx-auto mb-2" />
-                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <Search className="h-8 w-8 text-slate-300 mx-auto mb-2" />
+                    <p className="text-xs font-semibold text-slate-700">
                       No matching keywords found
                     </p>
                     <p className="text-[11px] text-slate-400 mt-1">
@@ -352,32 +362,32 @@ export function KeywordPerformanceTable({
               items.map((item) => {
                 // Movement badge helper
                 let movementBadge = (
-                  <span className="inline-flex items-center gap-0.5 text-slate-400 text-[11px]">
+                  <span className="inline-flex items-center gap-0.5 text-slate-400 text-[11px] tabular-nums">
                     <Minus className="h-3 w-3" /> —
                   </span>
                 );
 
                 if (item.rankMovement === 'IMPROVED' && item.rankDelta !== null) {
                   movementBadge = (
-                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800">
+                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 tabular-nums">
                       <TrendingUp className="h-3 w-3" /> +{item.rankDelta}
                     </span>
                   );
                 } else if (item.rankMovement === 'DECLINED' && item.rankDelta !== null) {
                   movementBadge = (
-                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800">
+                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200/80 tabular-nums">
                       <TrendingDown className="h-3 w-3" /> {item.rankDelta}
                     </span>
                   );
                 } else if (item.rankMovement === 'NEW') {
                   movementBadge = (
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 uppercase">
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/80 uppercase">
                       New
                     </span>
                   );
                 } else if (item.rankMovement === 'UNCHANGED') {
                   movementBadge = (
-                    <span className="inline-flex items-center gap-0.5 text-slate-500 dark:text-slate-400 text-[11px] font-medium">
+                    <span className="inline-flex items-center gap-0.5 text-slate-500 text-[11px] font-medium tabular-nums">
                       <Minus className="h-3 w-3" /> 0
                     </span>
                   );
@@ -387,23 +397,23 @@ export function KeywordPerformanceTable({
                 const sourceLabel = item.source === 'GSC_IMPORT' ? 'GSC' : item.source === 'GBP_IMPORT' ? 'GBP' : 'MANUAL';
                 const sourceColor =
                   item.source === 'GSC_IMPORT'
-                    ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-800'
+                    ? 'bg-blue-50 text-blue-700 border-blue-200/80'
                     : item.source === 'GBP_IMPORT'
-                    ? 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border-teal-200 dark:border-teal-800'
-                    : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+                    ? 'bg-teal-50 text-teal-700 border-teal-200/80'
+                    : 'bg-slate-100 text-slate-700 border-slate-200/80';
 
                 return (
                   <tr
                     key={item.id}
-                    className="hover:bg-slate-50 dark:hover:bg-slate-850/60 transition cursor-pointer"
+                    className="hover:bg-slate-50/70 transition-colors cursor-pointer"
                     onClick={() => onInspectKeyword(item)}
                   >
                     {/* Term */}
-                    <td className="py-3 px-3.5 font-semibold text-slate-900 dark:text-white">
+                    <td className="py-3 px-3.5 font-medium text-slate-900">
                       <div className="flex items-center gap-2">
                         <span>{item.term}</span>
                         {item.status === 'PAUSED' && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 font-medium">
                             Paused
                           </span>
                         )}
@@ -413,7 +423,7 @@ export function KeywordPerformanceTable({
                     {/* Source */}
                     <td className="py-3 px-3">
                       <span
-                        className={`inline-block text-[10px] font-bold px-1.5 py-0.5 rounded border uppercase ${sourceColor}`}
+                        className={`inline-block text-[10px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${sourceColor}`}
                       >
                         {sourceLabel}
                       </span>
@@ -431,22 +441,15 @@ export function KeywordPerformanceTable({
                             item.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'
                           )
                         }
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold transition ${
+                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold transition active:scale-[0.98] ${
                           item.status === 'ACTIVE'
-                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 hover:bg-emerald-100'
-                            : 'bg-slate-150 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100'
+                            : 'bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200/80'
                         }`}
                         title="Click to toggle active tracking"
                       >
-                        {item.status === 'ACTIVE' ? (
-                          <>
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Active
-                          </>
-                        ) : (
-                          <>
-                            <span className="h-1.5 w-1.5 rounded-full bg-slate-400" /> Paused
-                          </>
-                        )}
+                        <span className={`h-1.5 w-1.5 rounded-full ${item.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                        <span>{item.status === 'ACTIVE' ? 'Active' : 'Paused'}</span>
                       </button>
                     </td>
 
@@ -454,12 +457,12 @@ export function KeywordPerformanceTable({
                     <td className="py-3 px-3 text-center">
                       {item.latestRank !== null ? (
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-full font-bold text-xs ${
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums border ${
                             item.latestRank <= 3
-                              ? 'bg-emerald-500 text-white shadow-xs'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                               : item.latestRank <= 10
-                              ? 'bg-blue-600 text-white shadow-xs'
-                              : 'bg-amber-500 text-white'
+                              ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                              : 'bg-slate-100 text-slate-700 border-slate-200'
                           }`}
                         >
                           #{item.latestRank}
@@ -473,24 +476,24 @@ export function KeywordPerformanceTable({
                     <td className="py-3 px-3 text-center">{movementBadge}</td>
 
                     {/* GSC Clicks */}
-                    <td className="py-3 px-3 text-right font-medium text-slate-800 dark:text-slate-200">
+                    <td className="py-3 px-3 text-right font-medium text-slate-800 tabular-nums">
                       {item.hasGscData ? item.gscClicks.toLocaleString() : '—'}
                     </td>
 
                     {/* GSC Impressions */}
-                    <td className="py-3 px-3 text-right font-medium text-slate-800 dark:text-slate-200">
+                    <td className="py-3 px-3 text-right font-medium text-slate-800 tabular-nums">
                       {item.hasGscData ? item.gscImpressions.toLocaleString() : '—'}
                     </td>
 
                     {/* GSC CTR */}
-                    <td className="py-3 px-3 text-right font-medium text-slate-800 dark:text-slate-200">
+                    <td className="py-3 px-3 text-right font-medium text-slate-800 tabular-nums">
                       {item.hasGscData ? `${item.gscCtr}%` : '—'}
                     </td>
 
                     {/* GSC Avg Position */}
-                    <td className="py-3 px-3 text-center font-medium text-slate-800 dark:text-slate-200">
+                    <td className="py-3 px-3 text-center font-medium text-slate-800 tabular-nums">
                       {item.gscAvgPosition !== null ? (
-                        <span className="font-mono text-xs">{item.gscAvgPosition}</span>
+                        <span className="font-mono text-xs">{formatRankPosition(item.gscAvgPosition)}</span>
                       ) : (
                         <span className="text-slate-400">—</span>
                       )}
@@ -498,14 +501,14 @@ export function KeywordPerformanceTable({
 
                     {/* Stores Count */}
                     <td className="py-3 px-3 text-center">
-                      <span className="inline-flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-400">
+                      <span className="inline-flex items-center gap-1 text-[11px] text-slate-600 tabular-nums">
                         <MapPin className="h-3 w-3 text-slate-400" />
                         {item.trackedStoresCount}
                       </span>
                     </td>
 
                     {/* Last Scanned */}
-                    <td className="py-3 px-3 text-right text-slate-500 dark:text-slate-400 text-[11px]">
+                    <td className="py-3 px-3 text-right text-slate-500 text-[11px] tabular-nums">
                       {item.lastCheckedAt
                         ? new Date(item.lastCheckedAt).toLocaleDateString()
                         : 'Never'}
@@ -519,7 +522,7 @@ export function KeywordPerformanceTable({
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => onInspectKeyword(item)}
-                          className="p-1 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
+                          className="p-1 text-slate-400 hover:text-indigo-600 rounded-md hover:bg-slate-100 transition active:scale-[0.98]"
                           title="View Details & History"
                         >
                           <Eye className="h-3.5 w-3.5" />
@@ -527,7 +530,7 @@ export function KeywordPerformanceTable({
                         {onTriggerScan && item.assignedStores.length > 0 && (
                           <button
                             onClick={() => onTriggerScan(item.id)}
-                            className="p-1 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
+                            className="p-1 text-slate-400 hover:text-indigo-600 rounded-md hover:bg-slate-100 transition active:scale-[0.98]"
                             title="Run Scan"
                           >
                             <Radar className="h-3.5 w-3.5" />
@@ -538,7 +541,7 @@ export function KeywordPerformanceTable({
                             setDeleteConfirmId(item.id);
                             setDeleteConfirmTerm(item.term);
                           }}
-                          className="p-1 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition"
+                          className="p-1 text-slate-400 hover:text-rose-600 rounded-md hover:bg-rose-50 transition active:scale-[0.98]"
                           title="Delete Keyword"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -554,22 +557,22 @@ export function KeywordPerformanceTable({
       </div>
 
       {/* Pagination Footer */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs text-slate-500 dark:text-slate-400">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs text-slate-500">
+        <div className="tabular-nums">
           Page {page} of {totalPages} ({total} total keywords)
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => onPageChange(page - 1)}
             disabled={page <= 1}
-            className="inline-flex items-center gap-1 px-3 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition"
+            className="inline-flex items-center gap-1 px-3 py-1.5 border border-slate-200 bg-white rounded-lg hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition active:scale-[0.98]"
           >
             <ChevronLeft className="h-3.5 w-3.5" /> Previous
           </button>
           <button
             onClick={() => onPageChange(page + 1)}
             disabled={page >= totalPages}
-            className="inline-flex items-center gap-1 px-3 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition"
+            className="inline-flex items-center gap-1 px-3 py-1.5 border border-slate-200 bg-white rounded-lg hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition active:scale-[0.98]"
           >
             Next <ChevronRight className="h-3.5 w-3.5" />
           </button>
@@ -577,42 +580,63 @@ export function KeywordPerformanceTable({
       </div>
 
       {/* Delete Confirmation Modal */}
-      {deleteConfirmId && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
-            <h4 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Trash2 className="h-4 w-4 text-rose-500" /> Confirm Keyword Deletion
-            </h4>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              Are you sure you want to delete tracked keyword &quot;
-              <strong className="text-slate-900 dark:text-white">{deleteConfirmTerm}</strong>
-              &quot;? All associated store tracking mappings and rank observation snapshots will be
-              permanently removed.
-            </p>
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => {
+      <AnimatePresence>
+        {deleteConfirmId && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              variants={backdropVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs"
+              onClick={() => {
+                if (!isDeleting) {
                   setDeleteConfirmId(null);
                   setDeleteConfirmTerm('');
-                }}
-                disabled={isDeleting}
-                className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDelete}
-                disabled={isDeleting}
-                className="px-4 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 rounded-lg shadow-sm disabled:opacity-50"
-              >
-                {isDeleting ? 'Deleting...' : 'Delete Keyword'}
-              </button>
-            </div>
+                }
+              }}
+            />
+            <motion.div
+              variants={dialogScaleVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="relative z-10 bg-white border border-slate-200 rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4"
+            >
+              <h4 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+                <Trash2 className="h-4 w-4 text-rose-500" /> Confirm Keyword Deletion
+              </h4>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Are you sure you want to delete tracked keyword &quot;
+                <strong className="text-slate-900 font-semibold">{deleteConfirmTerm}</strong>
+                &quot;? All associated store tracking mappings and rank observation snapshots will be
+                permanently removed.
+              </p>
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeleteConfirmId(null);
+                    setDeleteConfirmTerm('');
+                  }}
+                  disabled={isDeleting}
+                  className="px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-lg transition active:scale-[0.98]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmDelete}
+                  disabled={isDeleting}
+                  className="px-4 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 rounded-lg shadow-xs disabled:opacity-50 transition active:scale-[0.98]"
+                >
+                  {isDeleting ? 'Deleting...' : 'Delete Keyword'}
+                </button>
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 }

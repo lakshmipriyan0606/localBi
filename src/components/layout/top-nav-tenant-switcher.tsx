@@ -13,6 +13,8 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { Action } from '@/shared/authorization/roles';
 import { BrandOption } from './top-nav-brand-selector';
 import { useBrandsQuery } from '@/features/brands/hooks/use-brands';
+import { motion, AnimatePresence } from 'motion/react';
+import { dropdownVariants } from '@/components/motion/motion-presets';
 
 interface TopNavTenantSwitcherProps {
   tenant: SafeTenantNavDto;
@@ -106,112 +108,121 @@ export function TopNavTenantSwitcher({
         <ChevronsUpDown className="h-3 w-3 text-slate-400" />
       </button>
 
-      {open && (
-        <div className="absolute right-0 top-full mt-1.5 z-50 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-xl animate-in fade-in-50 zoom-in-95">
-          <div className="px-2 py-1 mb-1 border-b border-slate-100 flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Businesses / Clients
-            </span>
-            <span className="text-[10px] text-slate-400 font-mono">
-              {tenantList.length} {tenantList.length === 1 ? 'account' : 'accounts'}
-            </span>
-          </div>
-
-          <div className="relative mb-2">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter clients..."
-              className="w-full rounded-lg border border-slate-200 bg-slate-50/60 pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-indigo-600"
-              autoFocus
-            />
-          </div>
-
-          <div className="max-h-48 overflow-y-auto space-y-0.5">
-            {filtered.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => handleSelect(t.slug, t.name)}
-                className={cn(
-                  'w-full flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer',
-                  t.slug === tenant.slug ? 'bg-indigo-50 text-indigo-900 font-semibold' : 'text-slate-700 hover:bg-slate-50'
-                )}
-              >
-                <div className="truncate pr-2">
-                  <div className="flex items-center gap-1.5">
-                    <span className="truncate">{t.name}</span>
-                  </div>
-                </div>
-                {t.slug === tenant.slug ? <Check className="h-3.5 w-3.5 text-indigo-600 flex-shrink-0" /> : null}
-              </button>
-            ))}
-          </div>
-
-          {/* Brands list under currently active business */}
-          {liveBrands && liveBrands.length > 0 && (
-            <div className="pt-2 mt-2 border-t border-slate-100">
-              <div className="px-2 pb-1.5 flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Brands in {tenant.name}
-                </span>
-                <Link
-                  href={`/client/${tenant.slug}/brands`}
-                  onClick={() => setOpen(false)}
-                  className="text-[10px] text-indigo-600 hover:text-indigo-700 font-semibold flex items-center gap-0.5"
-                >
-                  Manage
-                </Link>
-              </div>
-              <div className="space-y-0.5 max-h-28 overflow-y-auto px-0.5">
-                {liveBrands.map((b) => (
-                  <div
-                    key={b.id}
-                    className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-slate-700 bg-slate-50/80 hover:bg-indigo-50/50 transition-colors"
-                  >
-                    <Tag className="h-3 w-3 text-indigo-500 shrink-0" />
-                    <span className="truncate flex-1 font-medium">{b.name}</span>
-                    <span className="text-[9px] text-slate-400 font-mono">Brand</span>
-                  </div>
-                ))}
-              </div>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            key="tenant-switcher-dropdown"
+            variants={dropdownVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="absolute right-0 top-full mt-1.5 z-50 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
+          >
+            <div className="px-2 py-1 mb-1 border-b border-slate-100 flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Businesses / Clients
+              </span>
+              <span className="text-[10px] text-slate-400 font-mono">
+                {tenantList.length} {tenantList.length === 1 ? 'account' : 'accounts'}
+              </span>
             </div>
-          )}
 
-          {/* Action buttons to add Client or Brand */}
-          <div className="pt-2 mt-2 border-t border-slate-100 space-y-1">
-            {canCreateClient && (
-              <CreateTenantDialog
-                trigger={
-                  <button
-                    type="button"
-                    className="flex w-full items-center justify-start rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer text-indigo-700 hover:bg-indigo-50 font-bold gap-2"
+            <div className="relative mb-2">
+              <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Filter clients..."
+                className="w-full rounded-lg border border-slate-200 bg-slate-50/60 pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-indigo-600"
+                autoFocus
+              />
+            </div>
+
+            <div className="max-h-48 overflow-y-auto space-y-0.5">
+              {filtered.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => handleSelect(t.slug, t.name)}
+                  className={cn(
+                    'w-full flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer',
+                    t.slug === tenant.slug ? 'bg-indigo-50 text-indigo-900 font-semibold' : 'text-slate-700 hover:bg-slate-50'
+                  )}
+                >
+                  <div className="truncate pr-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate">{t.name}</span>
+                    </div>
+                  </div>
+                  {t.slug === tenant.slug ? <Check className="h-3.5 w-3.5 text-indigo-600 flex-shrink-0" /> : null}
+                </button>
+              ))}
+            </div>
+
+            {/* Brands list under currently active business */}
+            {liveBrands && liveBrands.length > 0 && (
+              <div className="pt-2 mt-2 border-t border-slate-100">
+                <div className="px-2 pb-1.5 flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Brands in {tenant.name}
+                  </span>
+                  <Link
+                    href={`/client/${tenant.slug}/brands`}
+                    onClick={() => setOpen(false)}
+                    className="text-[10px] text-indigo-600 hover:text-indigo-700 font-semibold flex items-center gap-0.5"
                   >
-                    <Plus className="h-3.5 w-3.5" />
-                    Add New Business / Client
-                  </button>
-                }
+                    Manage
+                  </Link>
+                </div>
+                <div className="space-y-0.5 max-h-28 overflow-y-auto px-0.5">
+                  {liveBrands.map((b) => (
+                    <div
+                      key={b.id}
+                      className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-slate-700 bg-slate-50/80 hover:bg-indigo-50/50 transition-colors"
+                    >
+                      <Tag className="h-3 w-3 text-indigo-500 shrink-0" />
+                      <span className="truncate flex-1 font-medium">{b.name}</span>
+                      <span className="text-[9px] text-slate-400 font-mono">Brand</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Action buttons to add Client or Brand */}
+            <div className="pt-2 mt-2 border-t border-slate-100 space-y-1">
+              {canCreateClient && (
+                <CreateTenantDialog
+                  trigger={
+                    <button
+                      type="button"
+                      className="flex w-full items-center justify-start rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer text-indigo-700 hover:bg-indigo-50 font-bold gap-2"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add New Business / Client
+                    </button>
+                  }
+                  onSuccess={() => {
+                    setOpen(false);
+                    router.refresh();
+                  }}
+                />
+              )}
+              <BrandCreateDialog
+                tenantSlug={tenant.slug}
+                triggerTitle="Add Brand to this Business"
+                triggerVariant="ghost"
+                triggerClassName="flex w-full items-center justify-start rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer text-slate-600 hover:text-indigo-700 hover:bg-slate-50 font-medium border-none shadow-none h-auto gap-2"
                 onSuccess={() => {
                   setOpen(false);
                   router.refresh();
                 }}
               />
-            )}
-            <BrandCreateDialog
-              tenantSlug={tenant.slug}
-              triggerTitle="Add Brand to this Business"
-              triggerVariant="ghost"
-              triggerClassName="flex w-full items-center justify-start rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer text-slate-600 hover:text-indigo-700 hover:bg-slate-50 font-medium border-none shadow-none h-auto gap-2"
-              onSuccess={() => {
-                setOpen(false);
-                router.refresh();
-              }}
-            />
-          </div>
-        </div>
-      )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

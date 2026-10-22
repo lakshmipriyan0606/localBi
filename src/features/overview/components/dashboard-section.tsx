@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { motion, useReducedMotion } from 'motion/react';
+import { fadeUpVariants, fadeInVariants } from '@/components/motion/motion-presets';
 
 interface DashboardSectionProps {
   icon: React.ReactNode;
@@ -31,10 +33,15 @@ export function DashboardSection({
   children,
   className,
 }: DashboardSectionProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
-    <section
+    <motion.section
+      initial="hidden"
+      animate="visible"
+      variants={shouldReduceMotion ? fadeInVariants : fadeUpVariants}
       className={cn(
-        'rounded-2xl border p-4 sm:p-4.5 transition-all duration-150',
+        'rounded-2xl border p-4 sm:p-4.5 transition-colors duration-150',
         bgClass,
         borderClass,
         className
@@ -66,7 +73,6 @@ export function DashboardSection({
 
         {/* Right header controls */}
         <div className="flex items-center gap-2 flex-shrink-0 self-end sm:self-auto">
-
           {reportHref && (
             <Link
               href={reportHref}
@@ -80,6 +86,6 @@ export function DashboardSection({
       </div>
 
       {children}
-    </section>
+    </motion.section>
   );
 }

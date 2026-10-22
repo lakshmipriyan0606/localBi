@@ -5,6 +5,7 @@ import { formatDateRange } from '@/shared/lib/formatters';
 import { OverviewKpiCard } from './overview-kpi-card';
 import { OverviewKpiCardSkeleton } from './overview-kpi-card-skeleton';
 import { OverviewKpiEmpty } from './overview-kpi-empty';
+import { AnimatedSection } from '@/components/motion/animated-section';
 
 export interface ExecutivePerformanceSummary {
   gsc?: {
@@ -60,7 +61,7 @@ export function OverviewKpiGrid({
   );
 
   return (
-    <section className="space-y-3 animate-in fade-in duration-300" aria-label="Executive Performance Indicators">
+    <AnimatedSection zone="kpis" className="space-y-3" aria-label="Executive Performance Indicators">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-indigo-600" />
@@ -127,6 +128,6 @@ export function OverviewKpiGrid({
       </div>
 
       {!hasData && <OverviewKpiEmpty tenantSlug={tenantSlug} brandName={primaryBrand?.name} />}
-    </section>
+    </AnimatedSection>
   );
 }

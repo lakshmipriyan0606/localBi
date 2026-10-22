@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { DashboardSparkline } from './dashboard-sparkline';
 import { cn } from '@/lib/cn';
+import { motion, useReducedMotion } from 'motion/react';
+import { AnimatedNumber } from '@/components/motion/animated-number';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   eye: Eye,
@@ -105,6 +107,8 @@ export interface DashboardMetricCardProps {
   value: number | string;
   sublabel?: string | undefined;
   delta?: number | undefined;
+  deltaText?: string | undefined;
+  isPositive?: boolean | undefined;
   vsLabel?: string | undefined;
   icon: string;
   color: string;
@@ -123,6 +127,8 @@ export function DashboardMetricCard({
   value,
   sublabel,
   delta,
+  deltaText,
+  isPositive: isPositiveProp,
   vsLabel,
   icon,
   color,
@@ -138,6 +144,7 @@ export function DashboardMetricCard({
   const Icon = ICON_MAP[icon] || Globe;
   const theme = COLOR_THEMES[color] ?? DEFAULT_THEME;
   const spark = sparkColor || theme.sparkColor;
+  const shouldReduceMotion = useReducedMotion();
 
   const formattedValue =
     typeof value === 'string'
@@ -145,38 +152,57 @@ export function DashboardMetricCard({
       : suffix
       ? `${value}${suffix}`
       : value.toLocaleString('en-US');
-  const hasDelta = typeof delta === 'number' && !isNaN(delta);
-  const isZero = hasDelta && delta === 0;
-  const isPositive = hasDelta && !isZero ? (invertDelta ? delta < 0 : delta > 0) : false;
-  const ArrowIcon = isPositive ? (invertDelta ? ArrowDown : ArrowUp) : (invertDelta ? ArrowUp : ArrowDown);
+  const hasDelta = (typeof delta === 'number' && !isNaN(delta)) || Boolean(deltaText);
+  const isZero = deltaText ? deltaText === '0.0' || deltaText === 'No baseline' : hasDelta && delta === 0;
+  const isPositive = typeof isPositiveProp === 'boolean'
+    ? isPositiveProp
+    : hasDelta && !isZero
+    ? (invertDelta ? (delta ?? 0) < 0 : (delta ?? 0) > 0)
+    : false;
+  const ArrowIcon = isPositive ? ArrowUp : ArrowDown;
 
   return (
-    <div
+    <motion.div
       onClick={onClick}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
+      aria-pressed={onClick ? isActive : undefined}
+      whileHover={
+        onClick && !shouldReduceMotion
+          ? { y: -1.5, transition: { duration: 0.16, ease: [0.16, 1, 0.3, 1] } }
+          : undefined
+      }
+      whileTap={
+        onClick && !shouldReduceMotion
+          ? { scale: 0.99, transition: { duration: 0.12 } }
+          : undefined
+      }
       className={cn(
-        'bg-white rounded-2xl border p-3 flex flex-col justify-between min-h-[112px] overflow-hidden transition-all duration-200 select-none relative',
-        onClick ? 'cursor-pointer hover:shadow-md hover:-translate-y-0.5' : 'cursor-default shadow-[0_1px_3px_rgba(15,23,42,0.03)]',
-        isActive ? 'ring-2 ring-inset border-transparent' : 'border-slate-200/80',
+        'bg-white rounded-xl border p-3 flex flex-col justify-between min-h-[112px] overflow-hidden transition-colors duration-150 select-none relative focus:outline-none focus:ring-2 focus:ring-indigo-500/40',
+        onClick ? 'cursor-pointer hover:border-slate-300 hover:shadow-xs' : 'cursor-default shadow-xs',
+        isActive ? 'ring-2 ring-indigo-500/20 border-indigo-600' : 'border-slate-200/90',
         className
       )}
       style={{
-        ...(isActive && onClick ? { 
-          backgroundColor: spark, 
-          color: 'white',
-          boxShadow: `0 4px 14px 0 ${spark}40`
+        ...(isActive && onClick && spark ? { 
+          borderColor: spark,
+          boxShadow: `0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 0 0 2px ${spark}25`
         } : {})
       }}
     >
       {/* Checkbox overlay when active */}
       {onClick && (
-        <div className={cn(
-          "absolute top-3 left-3 w-4 h-4 rounded-[4px] border flex items-center justify-center transition-colors",
-          isActive 
-            ? "bg-white/20 border-white text-white" 
-            : "bg-white border-slate-300 text-transparent hover:border-slate-400 group-hover:border-slate-400"
-        )}>
+        <div
+          className={cn(
+            "absolute top-3 left-3 w-4 h-4 rounded-[4px] border flex items-center justify-center transition-colors",
+            isActive 
+              ? "border-transparent text-white" 
+              : "bg-white border-slate-300 text-transparent hover:border-slate-400 group-hover:border-slate-400"
+          )}
+          style={{
+            ...(isActive ? { backgroundColor: spark } : {})
+          }}
+        >
           {isActive && <CheckCircle2 className="w-3 h-3 text-white absolute inset-0 m-auto stroke-[3]" />}
         </div>
       )}
@@ -186,17 +212,14 @@ export function DashboardMetricCard({
         {!onClick && (
           <div
             className={cn(
-              'w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0',
+              'w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0',
               theme.iconBg
             )}
           >
             <Icon className={cn('w-3.5 h-3.5', theme.iconText)} />
           </div>
         )}
-        <span className={cn(
-          "text-[11.5px] font-medium tracking-tight leading-tight truncate",
-          isActive ? "text-white" : "text-slate-600"
-        )}>
+        <span className="text-[12px] font-medium tracking-tight text-slate-500 truncate">
           {label}
         </span>
       </div>
@@ -205,48 +228,43 @@ export function DashboardMetricCard({
       <div className="flex items-end justify-between gap-1 mt-1 relative z-10">
         <div className="flex-shrink-0">
           <div
-            className={cn(
-              "text-[21px] font-bold tracking-tight leading-none tabular-nums truncate max-w-[140px] sm:max-w-[160px]",
-              isActive ? "text-white" : "text-slate-900"
-            )}
+            className="text-[21px] font-bold tracking-tight text-slate-900 leading-none tabular-nums truncate max-w-[140px] sm:max-w-[160px]"
             title={typeof value === 'string' ? value : undefined}
+            data-metric="true"
           >
-            {formattedValue}
+            <AnimatedNumber
+              value={value}
+              customFormatter={(val) =>
+                suffix
+                  ? `${Math.round(val).toLocaleString('en-US')}${suffix}`
+                  : Math.round(val).toLocaleString('en-US')
+              }
+            />
           </div>
           {hasDelta ? (
             <div className="flex flex-col mt-1">
               <div
                 className={cn(
                   'flex items-center gap-0.5 text-[11px] font-bold leading-tight',
-                  isActive
-                    ? 'text-white/90'
-                    : isZero
+                  isZero
                     ? 'text-slate-500'
                     : isPositive
-                    ? 'text-emerald-600'
-                    : 'text-rose-600'
+                    ? 'text-emerald-700'
+                    : 'text-rose-700'
                 )}
               >
                 {!isZero && <ArrowIcon className="w-3 h-3 stroke-[2.5]" />}
-                <span>
-                  {isZero ? '0.0%' : `${delta > 0 ? '+' : ''}${delta}%`}
+                <span className="tabular-nums">
+                  {deltaText ? deltaText : isZero ? '0.0%' : `${(delta ?? 0) > 0 ? '+' : ''}${delta}%`}
                 </span>
               </div>
-              <span
-                className={cn(
-                  "text-[9.5px] font-normal leading-tight mt-0.5 whitespace-nowrap",
-                  isActive ? "text-white/70" : "text-slate-400"
-                )}
-              >
+              <span className="text-[9.5px] font-normal text-slate-400 leading-tight mt-0.5 whitespace-nowrap">
                 {vsLabel || 'vs previous period'}
               </span>
             </div>
           ) : sublabel ? (
             <div
-              className={cn(
-                "text-[11px] font-medium mt-1 truncate max-w-[140px] sm:max-w-[160px]",
-                isActive ? "text-white/80" : "text-slate-500"
-              )}
+              className="text-[11px] font-medium text-slate-500 mt-1 truncate max-w-[140px] sm:max-w-[160px]"
               title={sublabel}
             >
               {sublabel}
@@ -255,10 +273,10 @@ export function DashboardMetricCard({
         </div>
 
         {/* Right side inline smooth sparkline */}
-        <div className={cn("w-20 sm:w-24 h-8 flex-shrink-0 flex items-end", isActive ? "opacity-40 brightness-0 invert" : "")}>
+        <div className="w-20 sm:w-24 h-8 flex-shrink-0 flex items-end">
           <DashboardSparkline color={spark} height={32} points={points} />
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

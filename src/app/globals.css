@@ -60,91 +60,137 @@
 }
 
 :root {
+  color-scheme: light;
+
   /* ─────────────────────────────────────────────
-     Canvas & Surfaces
+     Canvas & Surfaces (v3 Specification)
   ───────────────────────────────────────────── */
-  --canvas:        #eef2ff;
-  --surface:       #FFFFFF;
-  --surface-muted: #F1F5F9;
-  --surface-hover: #F8FAFC;
-  --surface-raised:#FFFFFF;
+  --canvas:             #F8FAFC;
+  --surface:            #FFFFFF;
+  --surface-muted:      #F1F5F9;
+  --surface-hover:      #F8FAFC;
+  --surface-raised:     #FFFFFF;
+
+  --lb-canvas:          #F8FAFC;
+  --lb-surface:         #FFFFFF;
+  --lb-surface-subtle:  #F1F5F9;
+  --lb-surface-hover:   #F8FAFC;
 
   /* ─────────────────────────────────────────────
      Typography
   ───────────────────────────────────────────── */
-  --text-primary:   #0F172A;
-  --text-secondary: #475569;
-  --text-tertiary:  #94A3B8;
+  --text-primary:       #0F172A;
+  --text-secondary:     #475569;
+  --text-tertiary:      #64748B;
+
+  --lb-text:            #0F172A;
+  --lb-text-secondary:  #475569;
+  --lb-text-muted:      #64748B;
 
   /* ─────────────────────────────────────────────
-     Borders
+     Borders & Focus
   ───────────────────────────────────────────── */
-  --border:        #E2E8F0;
-  --border-strong: #CBD5E1;
-  --border-focus:  #4338CA;
+  --border:             #E2E8F0;
+  --border-strong:      #CBD5E1;
+  --border-focus:       #4F46E5;
+
+  --lb-border:          #E2E8F0;
+  --lb-border-strong:   #CBD5E1;
+  --lb-focus:           #4F46E5;
+  --lb-brand:           #4F46E5;
 
   /* ─────────────────────────────────────────────
      Actions
   ───────────────────────────────────────────── */
-  --action-primary:       #4338CA;
-  --action-primary-hover: #3730A3;
-  --action-primary-ring:  rgba(67, 56, 202, 0.25);
+  --action-primary:       #4F46E5;
+  --action-primary-hover: #4338CA;
+  --action-primary-ring:  rgba(79, 70, 229, 0.20);
 
   /* ─────────────────────────────────────────────
      Semantic Feedback & Trends
   ───────────────────────────────────────────── */
-  --positive:       #047857;
-  --positive-bg:    #ECFDF5;
-  --positive-border:#A7F3D0;
-  --negative:       #B91C1C;
-  --negative-bg:    #FEF2F2;
-  --negative-border:#FECACA;
-  --warning:        #B45309;
-  --warning-bg:     #FFFBEB;
-  --warning-border: #FDE68A;
-  --info:           #0369A1;
-  --info-bg:        #EFF6FF;
-  --info-border:    #BFDBFE;
+  --positive:           #047857;
+  --positive-bg:        #ECFDF5;
+  --positive-border:    #A7F3D0;
+  --negative:           #BE123C;
+  --negative-bg:        #FFF1F2;
+  --negative-border:    #FECDD3;
+  --warning:            #B45309;
+  --warning-bg:         #FFFBEB;
+  --warning-border:     #FDE68A;
+  --info:               #0369A1;
+  --info-bg:            #F0F9FF;
+  --info-border:        #BAE6FD;
 
-  --positive-trend: #047857;
-  --negative-trend: #B91C1C;
-  --neutral-trend:  #64748B;
+  --lb-positive:        #047857;
+  --lb-positive-soft:   #ECFDF5;
+  --lb-negative:        #BE123C;
+  --lb-negative-soft:   #FFF1F2;
+  --lb-warning:         #B45309;
+  --lb-warning-soft:    #FFFBEB;
+  --lb-info:            #0369A1;
+  --lb-info-soft:       #F0F9FF;
+
+  --positive-trend:     #047857;
+  --negative-trend:     #BE123C;
+  --neutral-trend:      #64748B;
 
   /* ─────────────────────────────────────────────
-     Chart Series (Controlled, high-contrast, accessible)
+     Semantic Metric Tokens (v3 Specification)
   ───────────────────────────────────────────── */
-  --chart-1:        #4338CA;   /* indigo */
-  --chart-2:        #0D9488;   /* teal */
-  --chart-3:        #7C3AED;   /* purple */
-  --chart-4:        #0284C7;   /* sky */
-  --chart-5:        #D97706;   /* amber */
-  --chart-gsc:      #4338CA;   /* indigo — GSC */
+  --lb-metric-clicks:           #4F46E5;
+  --lb-metric-clicks-soft:      #EEF2FF;
+  --lb-metric-impressions:      #0284C7;
+  --lb-metric-impressions-soft: #F0F9FF;
+  --lb-metric-ctr:              #0D9488;
+  --lb-metric-ctr-soft:         #F0FDFA;
+  --lb-metric-position:         #B45309;
+  --lb-metric-position-soft:    #FFFBEB;
+
+  /* ─────────────────────────────────────────────
+     Chart Series (High-contrast, accessible)
+  ───────────────────────────────────────────── */
+  --chart-1:        #4F46E5;   /* indigo — Clicks / Primary */
+  --chart-2:        #0284C7;   /* sky    — Impressions */
+  --chart-3:        #0D9488;   /* teal   — CTR */
+  --chart-4:        #B45309;   /* amber  — Average Position */
+  --chart-5:        #7C3AED;   /* purple — Conversions */
+  --chart-gsc:      #4F46E5;   /* indigo — GSC */
   --chart-gbp:      #0D9488;   /* teal   — GBP */
   --chart-series-3: #7C3AED;   /* violet */
   --chart-series-4: #0284C7;   /* sky */
-  --chart-series-5: #D97706;   /* amber */
+  --chart-series-5: #B45309;   /* amber */
   --chart-grid:     #E2E8F0;
   --chart-axis:     #94A3B8;
 
   /* ─────────────────────────────────────────────
-     Elevation / Shadows
+     Elevation / Shadows (v3 Specification)
   ───────────────────────────────────────────── */
-  --shadow-xs: 0 1px 2px 0 rgba(0,0,0,0.05);
-  --shadow-sm: 0 1px 3px 0 rgba(0,0,0,0.08), 0 1px 2px -1px rgba(0,0,0,0.04);
-  --shadow-md: 0 4px 12px -2px rgba(0,0,0,0.08), 0 2px 4px -2px rgba(0,0,0,0.04);
-  --shadow-lg: 0 10px 24px -4px rgba(0,0,0,0.10), 0 4px 8px -4px rgba(0,0,0,0.04);
+  --shadow-xs:        0 1px 2px 0 rgba(15, 23, 42, 0.03);
+  --shadow-sm:        0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+  --shadow-md:        0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.03);
+  --shadow-lg:        0 10px 24px -4px rgba(15, 23, 42, 0.08), 0 4px 8px -4px rgba(15, 23, 42, 0.03);
+  --lb-shadow-card:   0 1px 2px rgb(15 23 42 / 3%), 0 1px 3px rgb(15 23 42 / 4%);
+  --lb-shadow-hover:  0 6px 18px -5px rgb(15 23 42 / 9%), 0 2px 5px rgb(15 23 42 / 4%);
 
   /* ─────────────────────────────────────────────
-     Motion
+     Motion (v3 Specification)
   ───────────────────────────────────────────── */
-  --motion-fast:   120ms cubic-bezier(0.4, 0, 0.2, 1);
-  --motion-normal: 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  --motion-slow:   300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-fast:          140ms cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-normal:        200ms cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-slow:          260ms cubic-bezier(0.16, 1, 0.3, 1);
+  --lb-motion-fast:       140ms;
+  --lb-motion-standard:   200ms;
+  --lb-motion-layout:     260ms;
+  --lb-ease-out:          cubic-bezier(0.16, 1, 0.3, 1);
+  --lb-ease-standard:     cubic-bezier(0.2, 0, 0, 1);
 
   /* ─────────────────────────────────────────────
-     Radius — keep --radius for shadcn compat
+     Radius
   ───────────────────────────────────────────── */
-  --radius: 0.75rem;
+  --radius:             0.75rem; /* 12px */
+  --lb-radius-card:     12px;
+  --lb-radius-control:  8px;
 }
 
 /* =============================================================================
@@ -156,7 +202,7 @@
 }
 
 body {
-  background: #ffffff !important;
+  background: var(--canvas) !important;
   color: var(--text-primary);
   font-family: var(--font-sans), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 14px;
@@ -211,8 +257,12 @@ button, input, select, textarea {
    Tabular Numbers — for metric values
    ============================================================================= */
 
-.tabular {
+.tabular,
+.lb-tabular,
+[data-metric="true"],
+td[data-numeric="true"] {
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
   letter-spacing: -0.01em;
 }
 

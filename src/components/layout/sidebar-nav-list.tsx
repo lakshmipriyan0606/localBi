@@ -4,9 +4,11 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { ChevronDown } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/cn';
 import { NavGroup, NavItem } from './sidebar-nav-config';
 import { useActiveBrand } from '@/providers/active-brand-context';
+import { SPRING_LAYOUT, accordionVariants } from '@/components/motion/motion-presets';
 
 interface SidebarNavListProps {
   groups: NavGroup[];
@@ -201,14 +203,14 @@ export function SidebarNavList({ groups, onNavigate }: SidebarNavListProps) {
 
         if (isGroupActive) {
           headerBg = isOpen
-            ? 'bg-slate-100 hover:bg-slate-200/70 border-slate-300 text-slate-950 shadow-xs ring-1 ring-slate-400/20'
-            : 'bg-slate-100/80 hover:bg-slate-200/60 border-slate-200 text-slate-900 shadow-2xs';
-          headerText = 'text-slate-950 font-extrabold';
+            ? 'bg-slate-100/90 hover:bg-slate-200/60 border-slate-200/90 text-slate-950 font-semibold shadow-2xs'
+            : 'bg-slate-50/80 hover:bg-slate-100/80 border-slate-200/60 text-slate-900 font-medium';
+          headerText = 'text-slate-950 font-semibold';
           dotStyle = 'bg-indigo-600';
         } else if (isOpen) {
-          headerBg = 'bg-slate-100/90 hover:bg-slate-200/70 border-slate-200/90 text-slate-900 shadow-2xs';
-          headerText = 'text-slate-900 font-bold';
-          dotStyle = 'bg-slate-500';
+          headerBg = 'bg-slate-50/70 hover:bg-slate-100/70 border-slate-200/70 text-slate-900 shadow-2xs';
+          headerText = 'text-slate-900 font-medium';
+          dotStyle = 'bg-slate-400';
         }
 
         return (
@@ -307,39 +309,46 @@ export function SidebarNavList({ groups, onNavigate }: SidebarNavListProps) {
                       return (
                         <div key={item.href} className="space-y-0.5 pt-0.5">
                           {/* Parent Nav Item Row */}
-                          <div className="flex items-center group/parent">
+                          <div className="flex items-center group/parent relative">
                             <Link
                               href={getHrefWithBrand(item.href)}
                               {...(onNavigate ? { onClick: onNavigate } : {})}
                               className={cn(
-                                'flex-1 flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium transition-all duration-100 select-none cursor-pointer',
+                                'flex-1 relative flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium transition-colors select-none cursor-pointer',
                                 isDirectActive
-                                  ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                                  ? 'text-indigo-700 font-semibold'
                                   : isAnySubActive
-                                  ? 'bg-indigo-50/90 text-indigo-950 font-bold border border-indigo-200/80 shadow-2xs'
-                                  : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
+                                  ? 'bg-slate-50 text-slate-900 font-semibold border border-slate-200/80 shadow-2xs'
+                                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
                               )}
                               aria-current={isDirectActive ? 'page' : undefined}
                             >
+                              {isDirectActive && (
+                                <motion.span
+                                  layoutId="sidebar-active-indicator"
+                                  className="absolute inset-0 rounded-lg bg-indigo-50/90 border-l-[3px] border-indigo-600 shadow-2xs pointer-events-none"
+                                  transition={SPRING_LAYOUT}
+                                />
+                              )}
                               <Icon
                                 className={cn(
-                                  'h-4 w-4 flex-shrink-0 transition-colors',
+                                  'h-4 w-4 flex-shrink-0 transition-colors relative z-10',
                                   isDirectActive
-                                    ? 'text-white'
+                                    ? 'text-indigo-600'
                                     : isAnySubActive
                                     ? 'text-indigo-600'
                                     : 'text-slate-400 group-hover/parent:text-slate-700'
                                 )}
                                 aria-hidden="true"
                               />
-                              <span className="truncate">{item.label}</span>
+                              <span className="truncate relative z-10">{item.label}</span>
                               {item.pillBadge && (
                                 <span
                                   className={cn(
-                                    'ml-auto text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0',
+                                    'ml-auto text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0 relative z-10',
                                     isDirectActive
-                                      ? 'bg-white/20 text-white'
-                                      : 'bg-indigo-100 text-indigo-700'
+                                      ? 'bg-indigo-100 text-indigo-700'
+                                      : 'bg-slate-100 text-slate-600'
                                   )}
                                 >
                                   {item.pillBadge}
@@ -372,50 +381,65 @@ export function SidebarNavList({ groups, onNavigate }: SidebarNavListProps) {
                           </div>
 
                           {/* Sub-Items Tree Connector */}
-                          {isSubOpen && (
-                            <div className="ml-3 pl-2.5 border-l-2 border-indigo-200/80 space-y-0.5 py-1 animate-in fade-in-50 duration-150">
-                              {item.subItems!.map((sub) => {
-                                const isSubActive = isItemActive(sub, pathname, currentSp);
-                                const SubIcon = sub.icon;
+                          <AnimatePresence>
+                            {isSubOpen && (
+                              <motion.div
+                                variants={accordionVariants}
+                                initial="collapsed"
+                                animate="expanded"
+                                exit="collapsed"
+                                className="ml-3 pl-2.5 border-l-2 border-indigo-200/80 space-y-0.5 py-1 overflow-hidden"
+                              >
+                                {item.subItems!.map((sub) => {
+                                  const isSubActive = isItemActive(sub, pathname, currentSp);
+                                  const SubIcon = sub.icon;
 
-                                return (
-                                  <Link
-                                    key={sub.href}
-                                    href={getHrefWithBrand(sub.href)}
-                                    {...(onNavigate ? { onClick: onNavigate } : {})}
-                                    className={cn(
-                                      'group flex items-center gap-2 rounded-md px-2 py-1.5 text-[11.5px] transition-all select-none cursor-pointer',
-                                      isSubActive
-                                        ? 'bg-indigo-600 text-white font-bold shadow-xs'
-                                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium'
-                                    )}
-                                    aria-current={isSubActive ? 'page' : undefined}
-                                  >
-                                    <SubIcon
+                                  return (
+                                    <Link
+                                      key={sub.href}
+                                      href={getHrefWithBrand(sub.href)}
+                                      {...(onNavigate ? { onClick: onNavigate } : {})}
                                       className={cn(
-                                        'h-3.5 w-3.5 flex-shrink-0 transition-colors',
-                                        isSubActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-700'
+                                        'group relative flex items-center gap-2 rounded-md px-2 py-1.5 text-[11.5px] transition-colors select-none cursor-pointer',
+                                        isSubActive
+                                          ? 'text-indigo-700 font-semibold'
+                                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium'
                                       )}
-                                      aria-hidden="true"
-                                    />
-                                    <span className="truncate">{sub.label}</span>
-                                    {sub.pillBadge && (
-                                      <span
+                                      aria-current={isSubActive ? 'page' : undefined}
+                                    >
+                                      {isSubActive && (
+                                        <motion.span
+                                          layoutId="sidebar-sub-active-indicator"
+                                          className="absolute inset-0 rounded-md bg-indigo-50/80 border-l-2 border-indigo-600 pointer-events-none"
+                                          transition={SPRING_LAYOUT}
+                                        />
+                                      )}
+                                      <SubIcon
                                         className={cn(
-                                          'ml-auto text-[8.5px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded-full flex-shrink-0',
-                                          isSubActive
-                                            ? 'bg-white/20 text-white'
-                                            : 'bg-indigo-100 text-indigo-700'
+                                          'h-3.5 w-3.5 flex-shrink-0 transition-colors relative z-10',
+                                          isSubActive ? 'text-indigo-600' : 'text-slate-400 group-hover:text-slate-700'
                                         )}
-                                      >
-                                        {sub.pillBadge}
-                                      </span>
-                                    )}
-                                  </Link>
-                                );
-                              })}
-                            </div>
-                          )}
+                                        aria-hidden="true"
+                                      />
+                                      <span className="truncate relative z-10">{sub.label}</span>
+                                      {sub.pillBadge && (
+                                        <span
+                                          className={cn(
+                                            'ml-auto text-[8.5px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded-full flex-shrink-0 relative z-10',
+                                            isSubActive
+                                              ? 'bg-indigo-100 text-indigo-700'
+                                              : 'bg-slate-100 text-slate-500'
+                                          )}
+                                        >
+                                          {sub.pillBadge}
+                                        </span>
+                                      )}
+                                    </Link>
+                                  );
+                                })}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
                         </div>
                       );
                     }
@@ -428,27 +452,34 @@ export function SidebarNavList({ groups, onNavigate }: SidebarNavListProps) {
                         href={getHrefWithBrand(item.href)}
                         {...(onNavigate ? { onClick: onNavigate } : {})}
                         className={cn(
-                          'group flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium transition-all duration-100 select-none cursor-pointer',
+                          'group relative flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium transition-colors select-none cursor-pointer',
                           isActive
-                            ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                            ? 'text-indigo-700 font-semibold'
                             : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                         )}
                         aria-current={isActive ? 'page' : undefined}
                       >
+                        {isActive && (
+                          <motion.span
+                            layoutId="sidebar-active-indicator"
+                            className="absolute inset-0 rounded-lg bg-indigo-50/90 border-l-[3px] border-indigo-600 shadow-2xs pointer-events-none"
+                            transition={SPRING_LAYOUT}
+                          />
+                        )}
                         <Icon
                           className={cn(
-                            'h-4 w-4 flex-shrink-0 transition-colors',
-                            isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-700'
+                            'h-4 w-4 flex-shrink-0 transition-colors relative z-10',
+                            isActive ? 'text-indigo-600' : 'text-slate-400 group-hover:text-slate-700'
                           )}
                           aria-hidden="true"
                         />
-                        <span className="truncate">{item.label}</span>
+                        <span className="truncate relative z-10">{item.label}</span>
                         {item.pillBadge && (
                           <span
                             className={cn(
-                              'ml-auto text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0',
+                              'ml-auto text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0 relative z-10',
                               isActive
-                                ? 'bg-white/20 text-white'
+                                ? 'bg-indigo-100 text-indigo-700'
                                 : item.badgeVariant === 'purple'
                                 ? 'bg-purple-100 text-purple-700'
                                 : item.badgeVariant === 'indigo'
@@ -460,7 +491,7 @@ export function SidebarNavList({ groups, onNavigate }: SidebarNavListProps) {
                           </span>
                         )}
                         {isActive && !item.pillBadge && (
-                          <span className="ml-auto h-1.5 w-1.5 rounded-full bg-white flex-shrink-0 shadow-2xs" />
+                          <span className="ml-auto h-1.5 w-1.5 rounded-full bg-indigo-600 flex-shrink-0 shadow-2xs relative z-10" />
                         )}
                       </Link>
                     );

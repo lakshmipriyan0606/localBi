@@ -2,6 +2,13 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  SPRING_LAYOUT,
+  tabPanelVariants,
+  backdropVariants,
+  dialogScaleVariants,
+} from '@/components/motion/motion-presets';
 import {
   Radar,
   MapPin,
@@ -387,22 +394,22 @@ export function RankExplorer({
   return (
     <div className="space-y-6 pb-16">
       {/* Top Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-lg shadow-emerald-500/25">
-              <Radar className="h-6 w-6" />
+            <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center shadow-2xs">
+              <Radar className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                <h1 className="text-xl font-bold tracking-tight text-slate-900">
                   SEO & Search Rankings
                 </h1>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
                   Section 4
                 </span>
               </div>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Deterministic local geo-grid rank telemetry, verified SERP positions, and Google Search Console performance for {tenantName}
               </p>
             </div>
@@ -413,7 +420,7 @@ export function RankExplorer({
         <div className="flex items-center flex-wrap gap-2.5">
           <button
             onClick={() => setIsConfigOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-750 transition"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 shadow-2xs transition-colors cursor-pointer"
           >
             <Sliders className="h-3.5 w-3.5 text-slate-500" />
             Grid Config ({gridSize}x{gridSize}, {radiusKm}km)
@@ -421,7 +428,7 @@ export function RankExplorer({
 
           <button
             onClick={() => setIsAddKeywordOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-750 transition"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 shadow-2xs transition-colors cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5 text-slate-500" />
             Manage Keywords
@@ -430,7 +437,7 @@ export function RankExplorer({
           <button
             onClick={() => handleTriggerRun()}
             disabled={isScanning || !selectedStoreId || !selectedKeywordId}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 rounded-lg shadow-sm shadow-emerald-600/30 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-lg shadow-xs transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isScanning ? 'animate-spin' : ''}`} />
             {isScanning ? 'Scanning Grid...' : 'Run Rank Check'}
@@ -439,17 +446,17 @@ export function RankExplorer({
       </div>
 
       {/* Brand & Store Selectors Bar */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+      <div className="bg-white border border-slate-200/90 rounded-xl p-4 shadow-xs">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Brand Picker */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
               Brand Portfolio
             </label>
             <select
               value={selectedBrandId}
               onChange={(e) => setSelectedBrandId(e.target.value)}
-              className="w-full text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
             >
               {brands.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -461,13 +468,13 @@ export function RankExplorer({
 
           {/* Store Location Picker */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
               Physical Store Location
             </label>
             <select
               value={selectedStoreId}
               onChange={(e) => setSelectedStoreId(e.target.value)}
-              className="w-full text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
             >
               {brandLocations.map((loc) => (
                 <option key={loc.id} value={loc.id}>
@@ -486,51 +493,74 @@ export function RankExplorer({
       />
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-1">
-        <button
-          onClick={() => setActiveTab('KEYWORDS')}
-          className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg transition border-b-2 ${
-            activeTab === 'KEYWORDS'
-              ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/40'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <Table className="h-4 w-4" />
-          Keyword Intelligence & Rankings
-          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 font-mono">
-            {keywordTotal}
-          </span>
-        </button>
+      <div className="rounded-xl border border-slate-200/90 bg-slate-100/70 p-1 shadow-2xs">
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth">
+          <button
+            onClick={() => setActiveTab('KEYWORDS')}
+            className={`relative flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              activeTab === 'KEYWORDS'
+                ? 'text-emerald-700 font-bold'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+            }`}
+          >
+            {activeTab === 'KEYWORDS' && (
+              <motion.div
+                layoutId="active-rank-tab"
+                className="absolute inset-0 rounded-lg bg-white shadow-xs border border-slate-200/90 pointer-events-none"
+                transition={SPRING_LAYOUT}
+              />
+            )}
+            <Table className="relative z-10 h-4 w-4 text-emerald-600" />
+            <span className="relative z-10">Keyword Intelligence & Rankings</span>
+            <span className="relative z-10 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/60 font-mono font-bold">
+              {keywordTotal}
+            </span>
+          </button>
 
-        <button
-          onClick={() => setActiveTab('GEOGRID')}
-          className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg transition border-b-2 ${
-            activeTab === 'GEOGRID'
-              ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/40'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <Radar className="h-4 w-4" />
-          Geo-Grid Rank Heatmap
-          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-semibold uppercase">
-            Live
-          </span>
-        </button>
+          <button
+            onClick={() => setActiveTab('GEOGRID')}
+            className={`relative flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              activeTab === 'GEOGRID'
+                ? 'text-emerald-700 font-bold'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+            }`}
+          >
+            {activeTab === 'GEOGRID' && (
+              <motion.div
+                layoutId="active-rank-tab"
+                className="absolute inset-0 rounded-lg bg-white shadow-xs border border-slate-200/90 pointer-events-none"
+                transition={SPRING_LAYOUT}
+              />
+            )}
+            <Radar className="relative z-10 h-4 w-4 text-emerald-600" />
+            <span className="relative z-10">Geo-Grid Rank Heatmap</span>
+            <span className="relative z-10 text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold uppercase">
+              Live
+            </span>
+          </button>
 
-        <button
-          onClick={() => setActiveTab('COMPETITORS')}
-          className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg transition border-b-2 ${
-            activeTab === 'COMPETITORS'
-              ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/40'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <Building2 className="h-4 w-4" />
-          Observed Competitors
-          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 font-mono">
-            {competitors.length}
-          </span>
-        </button>
+          <button
+            onClick={() => setActiveTab('COMPETITORS')}
+            className={`relative flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              activeTab === 'COMPETITORS'
+                ? 'text-emerald-700 font-bold'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+            }`}
+          >
+            {activeTab === 'COMPETITORS' && (
+              <motion.div
+                layoutId="active-rank-tab"
+                className="absolute inset-0 rounded-lg bg-white shadow-xs border border-slate-200/90 pointer-events-none"
+                transition={SPRING_LAYOUT}
+              />
+            )}
+            <Building2 className="relative z-10 h-4 w-4 text-emerald-600" />
+            <span className="relative z-10">Observed Competitors</span>
+            <span className="relative z-10 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/60 font-mono font-bold">
+              {competitors.length}
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Tab 1: Keyword Performance Table */}
@@ -1024,74 +1054,90 @@ export function RankExplorer({
       />
 
       {/* Grid Configuration Modal */}
-      {isConfigOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-              Grid Configuration
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-              Set the coordinate scan resolution and radius around this store.
-            </p>
+      <AnimatePresence>
+        {isConfigOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              variants={backdropVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs"
+              onClick={() => setIsConfigOpen(false)}
+            />
+            <motion.div
+              variants={dialogScaleVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="relative bg-white border border-slate-200/90 rounded-2xl max-w-sm w-full p-6 shadow-2xl z-10"
+            >
+              <h3 className="text-base font-bold text-slate-900 mb-1">
+                Grid Configuration
+              </h3>
+              <p className="text-xs text-slate-500 mb-4">
+                Set the coordinate scan resolution and radius around this store.
+              </p>
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Grid Dimensions
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[3, 5, 7].map((size) => (
-                    <button
-                      key={size}
-                      type="button"
-                      onClick={() => setGridSize(size)}
-                      className={`py-2 text-xs font-semibold rounded-lg border transition ${
-                        gridSize === size
-                          ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                          : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
-                      }`}
-                    >
-                      {size}x{size} ({size * size} pts)
-                    </button>
-                  ))}
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Grid Dimensions
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[3, 5, 7].map((size) => (
+                      <button
+                        key={size}
+                        type="button"
+                        onClick={() => setGridSize(size)}
+                        className={`py-2 text-xs font-semibold rounded-lg border transition-all cursor-pointer ${
+                          gridSize === size
+                            ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                            : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        {size}x{size} ({size * size} pts)
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Scan Radius
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[2, 5, 10].map((rad) => (
+                      <button
+                        key={rad}
+                        type="button"
+                        onClick={() => setRadiusKm(rad)}
+                        className={`py-2 text-xs font-semibold rounded-lg border transition-all cursor-pointer ${
+                          radiusKm === rad
+                            ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                            : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        {rad} km
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsConfigOpen(false)}
+                    className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-lg shadow-xs transition-all cursor-pointer"
+                  >
+                    Apply Settings
+                  </button>
                 </div>
               </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Scan Radius
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[2, 5, 10].map((rad) => (
-                    <button
-                      key={rad}
-                      type="button"
-                      onClick={() => setRadiusKm(rad)}
-                      className={`py-2 text-xs font-semibold rounded-lg border transition ${
-                        radiusKm === rad
-                          ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                          : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
-                      }`}
-                    >
-                      {rad} km
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsConfigOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg shadow-sm"
-                >
-                  Apply Settings
-                </button>
-              </div>
-            </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 }

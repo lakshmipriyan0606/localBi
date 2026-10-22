@@ -8,6 +8,8 @@ import { BrandCreateDialog } from '@/features/brands/components/brand-create-dia
 import { useBrandsQuery } from '@/features/brands/hooks/use-brands';
 
 import { useActiveBrand } from '@/providers/active-brand-context';
+import { motion, AnimatePresence } from 'motion/react';
+import { dropdownVariants } from '@/components/motion/motion-presets';
 
 export interface BrandOption {
   id: string;
@@ -150,73 +152,82 @@ export function TopNavBrandSelector({
         <ChevronsUpDown className="h-3 w-3 text-slate-400" />
       </button>
 
-      {open && (
-        <div className="absolute right-0 mt-1.5 w-60 rounded-xl border border-slate-200 bg-white p-2 shadow-lg ring-1 ring-black/5 z-50 animate-in fade-in-50 zoom-in-95 duration-100">
-          <div className="px-2 py-1 mb-1 border-b border-slate-100 flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Select Brand
-            </span>
-            <span className="text-[10px] text-slate-400 font-mono">
-              {brands.length} {brands.length === 1 ? 'brand' : 'brands'}
-            </span>
-          </div>
-
-          {brands.length > 4 && (
-            <div className="relative mb-2">
-              <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search brands..."
-                className="w-full rounded-lg border border-slate-200 bg-slate-50/60 pl-8 pr-2.5 py-1 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none"
-                autoFocus
-              />
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            key="brand-selector-dropdown"
+            variants={dropdownVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="absolute right-0 mt-1.5 w-60 rounded-xl border border-slate-200 bg-white p-2 shadow-lg ring-1 ring-black/5 z-50"
+          >
+            <div className="px-2 py-1 mb-1 border-b border-slate-100 flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Select Brand
+              </span>
+              <span className="text-[10px] text-slate-400 font-mono">
+                {brands.length} {brands.length === 1 ? 'brand' : 'brands'}
+              </span>
             </div>
-          )}
 
-          {brands.length > 0 && (
-            <div className="max-h-56 overflow-y-auto space-y-0.5 mb-1 pb-1">
-              {filtered.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  onClick={() => selectBrand(b.id)}
-                  className={cn(
-                    'flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer',
-                    b.id === activeBrandId
-                      ? 'bg-indigo-600 text-white font-semibold'
-                      : 'text-slate-700 hover:bg-slate-50'
-                  )}
-                >
-                  <span className="truncate">{b.name}</span>
-                  {b.id === activeBrandId && <Check className="h-3.5 w-3.5 flex-shrink-0" />}
-                </button>
-              ))}
-              {filtered.length === 0 && (
-                <div className="px-2.5 py-2 text-xs text-slate-500 italic text-center">
-                  No brands match your search
-                </div>
-              )}
-            </div>
-          )}
+            {brands.length > 4 && (
+              <div className="relative mb-2">
+                <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search brands..."
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/60 pl-8 pr-2.5 py-1 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                  autoFocus
+                />
+              </div>
+            )}
 
-          {tenantSlug && (
-            <div className="pt-1 border-t border-slate-100">
-              <BrandCreateDialog
-                tenantSlug={tenantSlug}
-                onSuccess={() => {
-                  setOpen(false);
-                  router.refresh();
-                }}
-                triggerTitle="Add New Brand"
-                triggerVariant="ghost"
-                triggerClassName="flex w-full items-center justify-start rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer text-indigo-700 hover:bg-indigo-50 font-bold border-none shadow-none h-auto gap-2"
-              />
-            </div>
-          )}
-        </div>
-      )}
+            {brands.length > 0 && (
+              <div className="max-h-56 overflow-y-auto space-y-0.5 mb-1 pb-1">
+                {filtered.map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => selectBrand(b.id)}
+                    className={cn(
+                      'flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer',
+                      b.id === activeBrandId
+                        ? 'bg-indigo-600 text-white font-semibold'
+                        : 'text-slate-700 hover:bg-slate-50'
+                    )}
+                  >
+                    <span className="truncate">{b.name}</span>
+                    {b.id === activeBrandId && <Check className="h-3.5 w-3.5 flex-shrink-0" />}
+                  </button>
+                ))}
+                {filtered.length === 0 && (
+                  <div className="px-2.5 py-2 text-xs text-slate-500 italic text-center">
+                    No brands match your search
+                  </div>
+                )}
+              </div>
+            )}
+
+            {tenantSlug && (
+              <div className="pt-1 border-t border-slate-100">
+                <BrandCreateDialog
+                  tenantSlug={tenantSlug}
+                  onSuccess={() => {
+                    setOpen(false);
+                    router.refresh();
+                  }}
+                  triggerTitle="Add New Brand"
+                  triggerVariant="ghost"
+                  triggerClassName="flex w-full items-center justify-start rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer text-indigo-700 hover:bg-indigo-50 font-bold border-none shadow-none h-auto gap-2"
+                />
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -11,7 +11,8 @@ import {
   Tooltip,
   Legend,
 } from 'recharts';
-import { TrendingUp, Layers, Calendar, Info, RefreshCw } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
+import { TrendingUp, Layers, RefreshCw, Info } from 'lucide-react';
 import { RankTrendPointDto } from '@/modules/rank/rank-run-service';
 
 interface RankingTrendChartProps {
@@ -28,6 +29,7 @@ export function RankingTrendChart({
   onRefresh,
 }: RankingTrendChartProps) {
   const [activeSeries, setActiveSeries] = useState<'BOTH' | 'LOCAL' | 'GSC'>('BOTH');
+  const isReduced = useReducedMotion();
 
   // Custom Tooltip for Rank Trend
   const CustomTooltip = ({
@@ -42,8 +44,8 @@ export function RankingTrendChart({
     if (!active || !payload || payload.length === 0) return null;
 
     return (
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 shadow-xl text-xs space-y-1.5 min-w-[200px]">
-        <div className="font-semibold text-slate-800 dark:text-slate-200 border-b border-slate-100 dark:border-slate-800 pb-1">
+      <div className="bg-white border border-slate-200/90 rounded-xl p-3 shadow-md text-xs space-y-1.5 min-w-[200px]">
+        <div className="font-semibold text-slate-800 border-b border-slate-100 pb-1">
           {label}
         </div>
         {payload.map((entry, index: number) => {
@@ -62,7 +64,7 @@ export function RankingTrendChart({
           );
         })}
         {/* Source Note */}
-        <div className="pt-1 text-[10px] text-slate-400 border-t border-slate-100 dark:border-slate-800">
+        <div className="pt-1 text-[10px] text-slate-400 border-t border-slate-100">
           Rank 1 is the top position.
         </div>
       </div>
@@ -75,52 +77,52 @@ export function RankingTrendChart({
   const hasAnyData = hasLocalObservations || hasGscObservations;
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+    <div className="bg-white border border-slate-200/90 rounded-xl p-5 sm:p-6 shadow-xs space-y-4">
       {/* Header & Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-emerald-500" />
+            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-emerald-600" />
               Historical Ranking Trend
             </h3>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold border border-emerald-200 dark:border-emerald-800">
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/60 shadow-2xs">
               {keywordTerm || 'Selected Keyword'}
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Verified local geo-grid rank telemetry vs Google Search Console average query position over time.
           </p>
         </div>
 
         {/* View Mode Filters */}
-        <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
           <button
             onClick={() => setActiveSeries('BOTH')}
-            className={`px-2.5 py-1 text-xs font-semibold rounded-md transition ${
+            className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${
               activeSeries === 'BOTH'
-                ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             All Sources
           </button>
           <button
             onClick={() => setActiveSeries('LOCAL')}
-            className={`px-2.5 py-1 text-xs font-semibold rounded-md transition ${
+            className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${
               activeSeries === 'LOCAL'
-                ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-300 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                ? 'bg-white text-emerald-700 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Local Geo-Grid
           </button>
           <button
             onClick={() => setActiveSeries('GSC')}
-            className={`px-2.5 py-1 text-xs font-semibold rounded-md transition ${
+            className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${
               activeSeries === 'GSC'
-                ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-300 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                ? 'bg-white text-indigo-700 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Search Console
@@ -129,7 +131,7 @@ export function RankingTrendChart({
             <button
               onClick={onRefresh}
               disabled={isLoading}
-              className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+              className="p-1 text-slate-400 hover:text-slate-600 transition cursor-pointer"
               title="Refresh Trend"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
@@ -141,16 +143,16 @@ export function RankingTrendChart({
       {/* Chart Canvas */}
       {isLoading ? (
         <div className="h-64 flex flex-col items-center justify-center gap-2">
-          <RefreshCw className="h-6 w-6 text-emerald-500 animate-spin" />
-          <span className="text-xs text-slate-400">Loading historical snapshots...</span>
+          <RefreshCw className="h-6 w-6 text-emerald-600 animate-spin" />
+          <span className="text-xs text-slate-500 font-medium">Loading historical snapshots...</span>
         </div>
       ) : !hasAnyData || trend.length === 0 ? (
-        <div className="h-64 flex flex-col items-center justify-center text-center p-6 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+        <div className="h-64 flex flex-col items-center justify-center text-center p-6 bg-slate-50/60 rounded-xl border border-dashed border-slate-200">
           <Layers className="h-8 w-8 text-slate-400 mb-2" />
-          <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+          <h4 className="text-xs font-semibold text-slate-700 mb-1">
             No Historical Observations Yet
           </h4>
-          <p className="text-xs text-slate-400 max-w-sm">
+          <p className="text-xs text-slate-500 max-w-sm">
             Execute rank checks over time or sync Search Console data to build verifiable ranking history for &quot;{keywordTerm}&quot;.
           </p>
         </div>
@@ -196,21 +198,27 @@ export function RankingTrendChart({
                   dot={{ r: 4, fill: '#059669', strokeWidth: 2, stroke: '#fff' }}
                   activeDot={{ r: 6, fill: '#059669' }}
                   connectNulls={false}
+                  isAnimationActive={!isReduced}
+                  animationDuration={350}
+                  animationEasing="ease-out"
                 />
               )}
 
-              {/* Google Search Console Average Position (Blue Dashed Line) */}
+              {/* Google Search Console Average Position (Indigo Dashed Line) */}
               {(activeSeries === 'BOTH' || activeSeries === 'GSC') && (
                 <Line
                   type="monotone"
                   dataKey="gscAvgPosition"
                   name="Google Search Console Avg Position (Web)"
-                  stroke="#2563EB"
+                  stroke="#4F46E5"
                   strokeWidth={2}
                   strokeDasharray="4 4"
-                  dot={{ r: 3.5, fill: '#2563EB', strokeWidth: 1, stroke: '#fff' }}
-                  activeDot={{ r: 5, fill: '#2563EB' }}
+                  dot={{ r: 3.5, fill: '#4F46E5', strokeWidth: 1, stroke: '#fff' }}
+                  activeDot={{ r: 5, fill: '#4F46E5' }}
                   connectNulls={false}
+                  isAnimationActive={!isReduced}
+                  animationDuration={350}
+                  animationEasing="ease-out"
                 />
               )}
             </LineChart>
@@ -219,7 +227,7 @@ export function RankingTrendChart({
       )}
 
       {/* Metric Explainer Footnote */}
-      <div className="flex items-center gap-2 text-[11px] text-slate-400 bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-lg border border-slate-100 dark:border-slate-800">
+      <div className="flex items-center gap-2 text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200/80">
         <Info className="h-3.5 w-3.5 text-slate-500 shrink-0" />
         <span>
           <strong>Methodology Note:</strong> Geo-Grid rank represents physical coordinate proximity scanning (1–20 pack depth). Search Console represents aggregated organic web search impression positions reported by Google.
