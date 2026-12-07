@@ -48,6 +48,7 @@ export async function GET(
       mode,
       startDate,
       endDate,
+      context: authorizedContext,
     });
 
     return NextResponse.json({ success: true, data });

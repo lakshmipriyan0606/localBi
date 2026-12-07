@@ -1,12 +1,21 @@
 import { cn } from '@/lib/cn';
 
+export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
+  variant?: 'pulse' | 'shimmer';
+}
+
 export function Skeleton({
   className,
+  variant = 'shimmer',
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+}: SkeletonProps) {
   return (
     <div
-      className={cn('animate-pulse rounded-md bg-slate-200/70', className)}
+      className={cn(
+        'rounded-md',
+        variant === 'shimmer' ? 'skeleton-shimmer' : 'skeleton-pulse bg-slate-200/80',
+        className
+      )}
       aria-hidden="true"
       {...props}
     />

@@ -8,6 +8,8 @@ interface PageHeaderProps {
   description?: React.ReactNode;
   /** Optional badge or status indicator beside the title */
   badge?: React.ReactNode;
+  /** Optional breadcrumbs element displayed above the title */
+  breadcrumbs?: React.ReactNode;
   /** Actions rendered in the top-right: buttons, filter controls */
   actions?: React.ReactNode;
   className?: string;
@@ -21,18 +23,20 @@ export function PageHeader({
   title,
   description,
   badge,
+  breadcrumbs,
   actions,
   className,
 }: PageHeaderProps) {
   return (
     <div
       className={cn(
-        'flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-start sm:justify-between',
+        'flex flex-col gap-4 border-b border-slate-200/85 pb-5 sm:flex-row sm:items-start sm:justify-between',
         className
       )}
     >
-      {/* Left: title + description */}
+      {/* Left: breadcrumbs + title + description */}
       <div className="min-w-0 flex-1">
+        {breadcrumbs && <div className="mb-2">{breadcrumbs}</div>}
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[1.75rem] leading-tight">
             {title}
@@ -48,7 +52,7 @@ export function PageHeader({
 
       {/* Right: action slot */}
       {actions && (
-        <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
+        <div className="flex flex-shrink-0 flex-wrap items-center gap-2 sm:pt-0.5">
           {actions}
         </div>
       )}

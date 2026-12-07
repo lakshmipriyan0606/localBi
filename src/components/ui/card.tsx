@@ -1,19 +1,32 @@
 import * as React from 'react';
 import { cn } from '@/lib/cn';
 
-const Card = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(
-      'rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm',
-      className
-    )}
-    {...props}
-  />
-));
+export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  variant?: 'default' | 'elevated' | 'interactive' | 'subtle';
+}
+
+const Card = React.forwardRef<HTMLDivElement, CardProps>(
+  ({ className, variant = 'default', ...props }, ref) => {
+    const variantStyles = {
+      default: 'border-slate-200/85 bg-white shadow-xs',
+      elevated: 'border-slate-200/70 bg-white shadow-md',
+      interactive: 'border-slate-200/80 bg-white shadow-xs hover:shadow-md hover:border-slate-300 transition-all duration-150 cursor-pointer',
+      subtle: 'border-slate-100 bg-slate-50/70 shadow-none',
+    }[variant];
+
+    return (
+      <div
+        ref={ref}
+        className={cn(
+          'rounded-xl border text-slate-900 transition-colors',
+          variantStyles,
+          className
+        )}
+        {...props}
+      />
+    );
+  }
+);
 Card.displayName = 'Card';
 
 const CardHeader = React.forwardRef<
@@ -22,7 +35,7 @@ const CardHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn('flex flex-col space-y-1.5 p-6', className)}
+    className={cn('flex flex-col space-y-1.5 p-5 sm:p-6', className)}
     {...props}
   />
 ));
@@ -34,7 +47,7 @@ const CardTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <h3
     ref={ref}
-    className={cn('font-semibold text-xl leading-none tracking-tight text-slate-900', className)}
+    className={cn('font-bold text-lg sm:text-xl leading-snug tracking-tight text-slate-900', className)}
     {...props}
   />
 ));

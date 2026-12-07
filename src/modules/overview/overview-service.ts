@@ -1,7 +1,8 @@
 import { prisma } from '@/shared/database/client';
 import { TenantContextService } from '@/shared/database/tenant-context';
-import { AuthorizedContext } from '@/shared/authorization/policy';
-import { createTenantAccessDeniedError } from '@/shared/errors';
+import { AuthorizedContext, AuthorizationService, ScopeMode } from '@/shared/authorization/policy';
+import { AppError, createTenantAccessDeniedError, createResourceNotFoundError, createBrandAccessDeniedError } from '@/shared/errors';
+import { getConfig } from '@/shared/config';
 
 export interface OverviewLocationMapItem {
   id: string;
@@ -301,10 +302,31 @@ export class OverviewService {
         const tenantName = tenant?.name || 'Organization';
         const brandsCount = allBrands.length;
 
-        // 2. Active Brand Resolution
-        const activeBrand =
-          (options?.brandId ? allBrands.find((b) => b.id === options.brandId) : null) ||
-          allBrands[0];
+        // 2. Active Brand Resolution with strict ownership and authorization checks
+        let activeBrand: { id: string; name: string; slug: string } | undefined;
+
+        if (options?.brandId) {
+          const foundBrand = allBrands.find((b) => b.id === options.brandId);
+          if (!foundBrand) {
+            throw createResourceNotFoundError('Brand', options.brandId);
+          }
+          if (context) {
+            AuthorizationService.assertBrandAccess(context, foundBrand.id);
+          }
+          activeBrand = foundBrand;
+        } else {
+          // If no specific brand requested, respect user's authorized brand scopes
+          const permittedBrands =
+            context && context.scopeMode !== ScopeMode.ALL
+              ? allBrands.filter((b) => context.grantedBrandIds.has(b.id))
+              : allBrands;
+
+          if (context && context.scopeMode !== ScopeMode.ALL && permittedBrands.length === 0) {
+            throw createTenantAccessDeniedError(tenantId);
+          }
+          activeBrand = permittedBrands[0] || allBrands[0];
+        }
+
         const activeBrandId = activeBrand?.id;
         const activeBrandName = activeBrand?.name || tenantName;
 
@@ -338,7 +360,15 @@ export class OverviewService {
           },
         });
 
-        // 4. Mappings for the active brand
+        // 4. Mappings for the active brand (including brand-level, location-level, and websurface-level)
+        const brandSurfaces = activeBrandId
+          ? await tx.webSurface.findMany({
+              where: { tenantId, brandId: activeBrandId },
+              select: { id: true },
+            })
+          : [];
+        const surfaceIds = brandSurfaces.map((s) => s.id);
+
         const brandMappings = activeBrandId
           ? await tx.internalResourceMapping.findMany({
               where: {
@@ -347,6 +377,9 @@ export class OverviewService {
                 OR: [
                   { internalId: activeBrandId },
                   { brandId: activeBrandId },
+                  ...(surfaceIds.length > 0
+                    ? [{ internalType: 'WEBSURFACE', internalId: { in: surfaceIds } }]
+                    : []),
                   ...(locationIds.length > 0
                     ? [{ internalType: 'LOCATION', internalId: { in: locationIds } }]
                     : []),
@@ -690,6 +723,16 @@ export class OverviewService {
         const hasWebData = hasGa4Data || appConversions > 0 || isWebMapped;
 
         const dataQualityWarnings: string[] = [];
+        const appConfig = getConfig();
+        if (!appConfig.ENABLE_GBP_SYNC) {
+          dataQualityWarnings.push(
+            'Google Business Profile synchronization is currently disabled by system configuration.'
+          );
+        } else if (latestSyncRun?.errorCode === 'QUOTA_EXCEEDED' || latestSyncRun?.errorCode === 'RATE_LIMITED') {
+          dataQualityWarnings.push(
+            'Google Business Profile data synchronization is temporarily paused due to external API quota limits.'
+          );
+        }
         if (currentGa4.length > 0) {
           dataQualityWarnings.push(
             'Web Users represents the sum of daily active users across the date range, not deduplicated unique users across days.'
@@ -993,6 +1036,9 @@ export class OverviewService {
         };
       });
     } catch (err) {
+      if (err instanceof AppError) {
+        throw err;
+      }
       console.error('[OverviewService.getOverviewData] Unexpected error, returning safe fallback:', err);
       return this.getFallbackOverviewData(tenantSlug, tenantSlug, options);
     }

@@ -31,22 +31,31 @@ function SidebarContent({ tenant, user, onNavigate }: TenantSidebarProps & { onN
   );
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="px-4 pt-4 pb-3 border-b border-slate-100">
-        <div className="flex items-center gap-2.5 mb-3">
+    <div className="flex h-full flex-col bg-white">
+      {/* ── Brand Header — strictly aligned with top nav h-14 (56px) ── */}
+      <div className="flex h-14 items-center justify-between px-4 border-b border-slate-200/85">
+        <div className="flex items-center gap-2.5 min-w-0">
           <LocalBiMark size="sm" showLabel={false} />
-          <div>
-            <span className="font-bold tracking-tight text-slate-900 leading-none text-[15px]">
-              local<span className="text-indigo-600">Bi</span>
-            </span>
-            <span className="block text-[10px] font-semibold text-slate-400 uppercase tracking-widest mt-0.5">
-              Local SEO Platform
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="font-bold tracking-tight text-slate-900 leading-none text-[15px]">
+                local<span className="text-indigo-600">Bi</span>
+              </span>
+              <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200/60 font-mono">
+                {tenant.plan || 'PRO'}
+              </span>
+            </div>
+            <span className="block text-[10px] font-medium text-slate-400 tracking-tight truncate mt-0.5">
+              {tenant.name || 'Local SEO Analytics'}
             </span>
           </div>
         </div>
       </div>
 
+      {/* ── Navigation Items ── */}
       <SidebarNavList groups={groups} onNavigate={onNavigate} />
+
+      {/* ── User Footer ── */}
       <SidebarUserFooter user={user} />
     </div>
   );
@@ -65,7 +74,7 @@ export function TenantSidebar({
 
   return (
     <>
-      <aside className="hidden lg:flex w-72 flex-shrink-0 flex-col border-r border-slate-200/90 bg-white min-h-screen">
+      <aside className="hidden lg:flex w-[264px] flex-shrink-0 flex-col border-r border-slate-200/85 bg-white min-h-screen z-20">
         <SidebarContent tenant={tenant} user={user} />
       </aside>
 
@@ -78,7 +87,7 @@ export function TenantSidebar({
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="lg:hidden fixed inset-0 z-40 bg-black/30 backdrop-blur-xs"
+              className="lg:hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs"
               aria-hidden="true"
               onClick={closeMobile}
             />
@@ -88,10 +97,10 @@ export function TenantSidebar({
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="lg:hidden fixed top-0 left-0 bottom-0 z-50 w-72 bg-white shadow-xl overflow-y-auto"
+              className="lg:hidden fixed top-0 left-0 bottom-0 z-50 w-[264px] bg-white shadow-xl overflow-y-auto"
               aria-label="Mobile navigation"
             >
-              <div className="flex items-center justify-between px-4 pt-3 pb-1">
+              <div className="flex h-14 items-center justify-between px-4 border-b border-slate-200/85">
                 <div className="flex items-center gap-2">
                   <LocalBiMark size="sm" showLabel={false} />
                   <span className="font-bold text-slate-900 text-[15px]">
@@ -102,7 +111,7 @@ export function TenantSidebar({
                   type="button"
                   aria-label="Close navigation"
                   onClick={closeMobile}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 transition-colors"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>

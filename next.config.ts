@@ -4,8 +4,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   typescript: {
-    // Prevent blocking production deployments on non-critical type differences
-    ignoreBuildErrors: true,
+    // Enforce strict TypeScript compilation gates on production builds
+    ignoreBuildErrors: false,
   },
   async headers() {
     return [

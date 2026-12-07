@@ -169,7 +169,17 @@ export async function GET(request: NextRequest) {
       logger.error({ discErr }, 'Automatic resource discovery following OAuth failed');
     }
 
-    const destination = returnUrl || `/client/${tenant.slug}/integrations`;
+    let destination = `/client/${tenant.slug}/integrations`;
+    if (returnUrl) {
+      const trimmed = returnUrl.trim();
+      if (
+        trimmed.startsWith('/') &&
+        !trimmed.startsWith('//') &&
+        (trimmed.startsWith(`/client/${tenant.slug}`) || trimmed.startsWith('/dashboard') || trimmed === '/')
+      ) {
+        destination = trimmed;
+      }
+    }
     const redirectUrl = new URL(destination, request.url);
     redirectUrl.searchParams.set('connected', '1');
 

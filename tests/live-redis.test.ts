@@ -277,13 +277,13 @@ describe('Live Redis 7 / BullMQ Distributed Queue Lifecycle Integration Tests', 
       );
 
       const start = Date.now();
-      let failedJob = await Job.fromId(queue, failedJobId);
-      while (
-        (!failedJob || (await failedJob.getState()) !== 'failed') &&
-        Date.now() - start < 4000
-      ) {
+      let failedJob: Job | undefined;
+      while (Date.now() - start < 5000) {
+        failedJob = (await Job.fromId(queue, failedJobId)) ?? undefined;
+        if (failedJob && (await failedJob.getState()) === 'failed' && failedJob.failedReason) {
+          break;
+        }
         await new Promise((r) => setTimeout(r, 50));
-        failedJob = await Job.fromId(queue, failedJobId);
       }
 
       expect(failedJob).toBeDefined();

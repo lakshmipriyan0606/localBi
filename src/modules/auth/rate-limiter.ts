@@ -184,4 +184,47 @@ export class RateLimiterService {
 
     await Promise.all([this.resetCounter(ipKey), this.resetCounter(emailKey)]);
   }
+
+  /**
+   * Checks password reset rate limit across IP address and privacy-safe email hash.
+   */
+  public static async checkPasswordResetRateLimit(
+    ip: string,
+    email: string,
+    outagePolicy: OutagePolicy = 'fail-open'
+  ): Promise<RateLimitResult> {
+    const ipKey = `ratelimit:password_reset:ip:${this.sanitizeIpKey(ip)}`;
+    const emailKey = `ratelimit:password_reset:email:${hashEmailForRateLimit(email)}`;
+
+    const ipResult = await this.checkRateLimit(
+      ipKey,
+      RATE_LIMIT_CONFIG.IP_MAX_ATTEMPTS,
+      RATE_LIMIT_CONFIG.IP_WINDOW_SECONDS,
+      outagePolicy
+    );
+
+    if (!ipResult.allowed) {
+      return ipResult;
+    }
+
+    return this.checkRateLimit(
+      emailKey,
+      RATE_LIMIT_CONFIG.PASSWORD_RESET_MAX_ATTEMPTS,
+      RATE_LIMIT_CONFIG.PASSWORD_RESET_WINDOW_SECONDS,
+      outagePolicy
+    );
+  }
+
+  /**
+   * Records a password reset request attempt.
+   */
+  public static async recordPasswordResetAttempt(ip: string, email: string): Promise<void> {
+    const ipKey = `ratelimit:password_reset:ip:${this.sanitizeIpKey(ip)}`;
+    const emailKey = `ratelimit:password_reset:email:${hashEmailForRateLimit(email)}`;
+
+    await Promise.all([
+      this.recordAttempt(ipKey, RATE_LIMIT_CONFIG.IP_WINDOW_SECONDS),
+      this.recordAttempt(emailKey, RATE_LIMIT_CONFIG.PASSWORD_RESET_WINDOW_SECONDS),
+    ]);
+  }
 }

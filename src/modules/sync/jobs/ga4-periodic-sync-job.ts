@@ -131,21 +131,64 @@ export class Ga4PeriodicSyncJob {
             let rowsIngested = 0;
 
             await TenantContextService.withTenantContext(prisma, tenant.id, async (tx) => {
+              // Resolve target surface and brand from the mapping
+              let targetWebSurfaceId: string | null = null;
+              let targetBrandId: string | null = mapping.brandId || null;
+
+              if (mapping.internalType === 'WEBSURFACE') {
+                targetWebSurfaceId = mapping.internalId;
+                if (!targetBrandId) {
+                  const surface = await tx.webSurface.findUnique({
+                    where: { id: mapping.internalId },
+                    select: { brandId: true },
+                  });
+                  targetBrandId = surface?.brandId || null;
+                }
+              } else if (mapping.internalType === 'BRAND') {
+                targetBrandId = mapping.internalId;
+                const surface = await tx.webSurface.findFirst({
+                  where: { tenantId: tenant.id, brandId: targetBrandId, type: 'LOCALBI' },
+                  select: { id: true },
+                });
+                targetWebSurfaceId = surface?.id || null;
+              } else if (mapping.internalType === 'LOCATION') {
+                const loc = await tx.location.findUnique({
+                  where: { id: mapping.internalId },
+                  select: { brandId: true },
+                });
+                targetBrandId = loc?.brandId || null;
+                if (targetBrandId) {
+                  const surface = await tx.webSurface.findFirst({
+                    where: { tenantId: tenant.id, brandId: targetBrandId, type: 'LOCALBI' },
+                    select: { id: true },
+                  });
+                  targetWebSurfaceId = surface?.id || null;
+                }
+              }
+
+              if (!targetWebSurfaceId || !targetBrandId) {
+                logger.warn(
+                  { tenantId: tenant.id, mappingId: mapping.id, internalType: mapping.internalType, internalId: mapping.internalId },
+                  'Ga4PeriodicSyncJob: Cannot resolve valid webSurfaceId and brandId for GA4 mapping, skipping'
+                );
+                return;
+              }
+
               for (const row of rows) {
                 const rowDate = new Date(row.date);
                 await tx.ga4DailyMetric.upsert({
                   where: {
                     uq_ga4_daily_metric: {
                       tenantId: tenant.id,
-                      webSurfaceId: (row as any).webSurfaceId || '',
+                      webSurfaceId: targetWebSurfaceId,
                       date: rowDate,
                       resourceId: ga4PropertyId,
                     },
                   },
                   create: {
                     tenantId: tenant.id,
-                    brandId: (row as any).brandId || '',
-                    webSurfaceId: (row as any).webSurfaceId || '',
+                    brandId: targetBrandId,
+                    webSurfaceId: targetWebSurfaceId,
                     resourceId: ga4PropertyId,
                     date: rowDate,
                     activeUsers: row.activeUsers ?? 0,

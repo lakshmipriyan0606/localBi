@@ -74,13 +74,16 @@ export default async function WorkspaceOverviewPage({
         days: selectedDays,
       }
     );
-  } catch (err) {
+  } catch (err: any) {
+    if (activeBrandId && (err?.code === 'RESOURCE_NOT_FOUND' || err?.code === 'BRAND_ACCESS_DENIED')) {
+      redirect(`/client/${tenantSlug}`);
+    }
     console.error('[WorkspaceOverviewPage] Error getting overview data:', err);
     overviewData = OverviewService.getFallbackOverviewData(
       tenant.name || tenant.slug,
       tenant.slug,
       {
-        brandId: activeBrandId,
+        brandId: undefined,
         days: selectedDays,
       }
     );

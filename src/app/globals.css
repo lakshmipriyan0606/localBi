@@ -20,6 +20,10 @@
   --color-popover: var(--surface);
   --color-popover-foreground: var(--text-primary);
   --color-surface-raised: var(--surface-raised);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-surface-glass: var(--surface-glass);
 
   /* ── Action colors ── */
   --color-primary: var(--action-primary);
@@ -45,9 +49,11 @@
   --color-negative-trend: var(--negative-trend);
   --color-neutral-trend: var(--neutral-trend);
 
-  /* ── Interactive ── */
+  /* ── Interactive & Borders ── */
   --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
   --color-border-strong: var(--border-strong);
+  --color-border-glass: var(--border-glass);
   --color-input: var(--border);
   --color-ring: var(--action-primary);
 
@@ -63,35 +69,53 @@
   color-scheme: light;
 
   /* ─────────────────────────────────────────────
-     Canvas & Surfaces (v3 Specification)
+     Canvas & Surfaces (Enterprise Specification)
   ───────────────────────────────────────────── */
   --canvas:             #F8FAFC;
   --surface:            #FFFFFF;
+  --surface-subtle:      #F8FAFC;
   --surface-muted:      #F1F5F9;
   --surface-hover:      #F8FAFC;
   --surface-raised:     #FFFFFF;
+  --surface-overlay:    rgba(255, 255, 255, 0.95);
+  --surface-glass:      rgba(255, 255, 255, 0.85);
+  --surface-sunken:     #F1F5F9;
 
   --lb-canvas:          #F8FAFC;
   --lb-surface:         #FFFFFF;
-  --lb-surface-subtle:  #F1F5F9;
+  --lb-surface-subtle:  #F8FAFC;
   --lb-surface-hover:   #F8FAFC;
 
   /* ─────────────────────────────────────────────
-     Typography
+     Typography & Contrast (WCAG AA Compliant)
   ───────────────────────────────────────────── */
   --text-primary:       #0F172A;
-  --text-secondary:     #475569;
+  --text-secondary:     #334155;
   --text-tertiary:      #64748B;
+  --text-muted:         #94A3B8;
 
   --lb-text:            #0F172A;
-  --lb-text-secondary:  #475569;
+  --lb-text-secondary:  #334155;
   --lb-text-muted:      #64748B;
 
+  /* ── Font size scale ── */
+  --font-size-2xs:      0.6875rem; /* 11px */
+  --font-size-xs:       0.75rem;    /* 12px */
+  --font-size-sm:       0.8125rem;  /* 13px */
+  --font-size-base:     0.875rem;   /* 14px */
+  --font-size-md:       0.9375rem;  /* 15px */
+  --font-size-lg:       1.125rem;   /* 18px */
+  --font-size-xl:       1.25rem;    /* 20px */
+  --font-size-2xl:      1.5rem;     /* 24px */
+  --font-size-3xl:      1.875rem;   /* 30px */
+
   /* ─────────────────────────────────────────────
-     Borders & Focus
+     Borders, Glass & Focus
   ───────────────────────────────────────────── */
   --border:             #E2E8F0;
+  --border-subtle:      #F1F5F9;
   --border-strong:      #CBD5E1;
+  --border-glass:       rgba(226, 232, 240, 0.75);
   --border-focus:       #4F46E5;
 
   --lb-border:          #E2E8F0;
@@ -104,6 +128,8 @@
   ───────────────────────────────────────────── */
   --action-primary:       #4F46E5;
   --action-primary-hover: #4338CA;
+  --action-primary-active:#3730A3;
+  --action-primary-subtle:#EEF2FF;
   --action-primary-ring:  rgba(79, 70, 229, 0.20);
 
   /* ─────────────────────────────────────────────
@@ -164,17 +190,31 @@
   --chart-axis:     #94A3B8;
 
   /* ─────────────────────────────────────────────
-     Elevation / Shadows (v3 Specification)
+     Elevation / Shadows (Enterprise Restrained)
   ───────────────────────────────────────────── */
-  --shadow-xs:        0 1px 2px 0 rgba(15, 23, 42, 0.03);
+  --shadow-xs:        0 1px 2px 0 rgba(15, 23, 42, 0.04);
   --shadow-sm:        0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
   --shadow-md:        0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.03);
   --shadow-lg:        0 10px 24px -4px rgba(15, 23, 42, 0.08), 0 4px 8px -4px rgba(15, 23, 42, 0.03);
-  --lb-shadow-card:   0 1px 2px rgb(15 23 42 / 3%), 0 1px 3px rgb(15 23 42 / 4%);
-  --lb-shadow-hover:  0 6px 18px -5px rgb(15 23 42 / 9%), 0 2px 5px rgb(15 23 42 / 4%);
+  --shadow-card:      0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 0 0 1px rgba(226, 232, 240, 0.8);
+  --shadow-card-hover:0 6px 16px -2px rgba(15, 23, 42, 0.07), 0 0 0 1px rgba(203, 213, 225, 0.85);
+  --lb-shadow-card:   0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 0 0 1px rgba(226, 232, 240, 0.8);
+  --lb-shadow-hover:  0 6px 16px -2px rgba(15, 23, 42, 0.07), 0 0 0 1px rgba(203, 213, 225, 0.85);
 
   /* ─────────────────────────────────────────────
-     Motion (v3 Specification)
+     Z-Index Layer Hierarchy
+  ───────────────────────────────────────────── */
+  --z-base:         0;
+  --z-sticky:       20;
+  --z-navigation:   30;
+  --z-drawer:       40;
+  --z-popover:      50;
+  --z-modal:        60;
+  --z-toast:        70;
+  --z-tooltip:      80;
+
+  /* ─────────────────────────────────────────────
+     Motion (Micro-interactions & Physics)
   ───────────────────────────────────────────── */
   --motion-fast:          140ms cubic-bezier(0.16, 1, 0.3, 1);
   --motion-normal:        200ms cubic-bezier(0.16, 1, 0.3, 1);

@@ -98,8 +98,10 @@ export function TopNavTenantSwitcher({
         id="top-nav-business-button"
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border transition-all cursor-pointer shadow-2xs text-xs font-semibold',
-          open ? 'border-indigo-500 bg-indigo-50/70 text-indigo-900 ring-2 ring-indigo-500/20' : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
+          'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border transition-all cursor-pointer shadow-2xs text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/20',
+          open
+            ? 'border-indigo-500 bg-indigo-50/70 text-indigo-900 ring-2 ring-indigo-500/20'
+            : 'border-slate-200/90 bg-white text-slate-800 hover:bg-slate-50 hover:border-slate-300'
         )}
       >
         <Building2 className="h-3.5 w-3.5 text-indigo-600 flex-shrink-0" />
@@ -116,9 +118,9 @@ export function TopNavTenantSwitcher({
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="absolute right-0 top-full mt-1.5 z-50 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
+            className="absolute right-0 top-full mt-1.5 z-50 w-72 rounded-xl border border-slate-200/90 bg-white p-2 shadow-xl ring-1 ring-black/5"
           >
-            <div className="px-2 py-1 mb-1 border-b border-slate-100 flex items-center justify-between">
+            <div className="px-2 py-1 mb-1.5 border-b border-slate-100 flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Businesses / Clients
               </span>

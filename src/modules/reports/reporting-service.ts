@@ -10,6 +10,7 @@ import {
   createLocationAccessDeniedError,
   createResourceNotFoundError,
   createTenantAccessDeniedError,
+  createValidationError,
 } from '@/shared/errors';
 import { AnalyticsUrlNormalizer } from '@/modules/analytics/url-normalizer';
 
@@ -1422,9 +1423,19 @@ export class ReportingService {
     let targetSurface = null;
     if (webSurfaceId) {
       targetSurface = await tx.webSurface.findFirst({
-        where: { tenantId, id: webSurfaceId, brandId },
+        where: { tenantId, id: webSurfaceId },
         include: { domains: true },
       });
+      if (!targetSurface) {
+        throw createResourceNotFoundError('WebSurface', webSurfaceId);
+      }
+      if (targetSurface.brandId !== brandId) {
+        throw createValidationError('WebSurface does not belong to the requested brand', {
+          webSurfaceId,
+          brandId,
+          surfaceBrandId: targetSurface.brandId,
+        });
+      }
     } else {
       const surfaceType = mode === 'ORIGINAL' ? 'ORIGINAL' : 'LOCALBI';
       targetSurface = await tx.webSurface.findFirst({

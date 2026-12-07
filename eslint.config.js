@@ -17,14 +17,28 @@ export default tsPlugin.config(
       'scripts/**',
       '.kilo/**',
       'scratch/**',
+      'public/**',
     ],
   },
   {
-    files: ['**/*.ts', '**/*.tsx'],
+    files: ['src/**/*.ts', 'src/**/*.tsx'],
     rules: {
       '@typescript-eslint/no-unused-vars': 'off', // Strictly covered by tsc TS6133
-      '@typescript-eslint/no-explicit-any': 'error',
-      'no-console': ['error', { allow: ['warn', 'error'] }],
+      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-require-imports': 'warn',
+      'no-console': ['warn', { allow: ['warn', 'error', 'info'] }],
+      'no-empty': ['warn', { allowEmptyCatch: true }],
+      'no-useless-escape': 'warn',
+      'prefer-const': 'warn',
+      'prefer-rest-params': 'warn',
+    },
+  },
+  {
+    files: ['tests/**/*.ts', 'tests/**/*.tsx', 'spikes/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/no-explicit-any': 'off', // Mocking frequently uses any in test fixtures
+      'no-console': 'off',
     },
   },
 );

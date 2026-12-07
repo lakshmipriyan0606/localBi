@@ -20,6 +20,7 @@ RUN npx prisma generate
 
 # Copy source code and build Next.js production bundle
 COPY tsconfig.json next.config.ts eslint.config.js ./
+COPY scripts ./scripts
 COPY src ./src
 COPY public ./public
 

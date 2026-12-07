@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && node scripts/deploy-migrations.cjs && next build",
+    "build": "node scripts/build.cjs",
+    "db:migrate": "node scripts/deploy-migrations.cjs",
+    "db:status": "npx prisma migrate status",
     "postinstall": "prisma generate",
     "start": "next start",
     "test": "vitest run",

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { animate, useReducedMotion } from 'motion/react';
 import { EASE_ENTERPRISE } from './motion-presets';
-import { formatNumber, formatPercent, formatRankPosition } from '@/shared/lib/formatters';
+import { formatNumber, formatPercent, formatPercentRaw, formatRankPosition } from '@/shared/lib/formatters';
 
 export type NumberUnit =
   | 'number'

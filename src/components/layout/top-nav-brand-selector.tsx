@@ -134,10 +134,10 @@ export function TopNavBrandSelector({
         id="top-nav-brand-button"
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          'flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer shadow-2xs',
+          'flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/20',
           open
             ? 'border-indigo-500 bg-indigo-50/70 text-indigo-900 ring-2 ring-indigo-500/20'
-            : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
+            : 'border-slate-200/90 bg-white text-slate-800 hover:bg-slate-50 hover:border-slate-300'
         )}
       >
         {switching ? (
@@ -160,9 +160,9 @@ export function TopNavBrandSelector({
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="absolute right-0 mt-1.5 w-60 rounded-xl border border-slate-200 bg-white p-2 shadow-lg ring-1 ring-black/5 z-50"
+            className="absolute right-0 mt-1.5 w-64 rounded-xl border border-slate-200/90 bg-white p-2 shadow-lg ring-1 ring-black/5 z-50"
           >
-            <div className="px-2 py-1 mb-1 border-b border-slate-100 flex items-center justify-between">
+            <div className="px-2 py-1 mb-1.5 border-b border-slate-100 flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Select Brand
               </span>
@@ -179,7 +179,7 @@ export function TopNavBrandSelector({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search brands..."
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50/60 pl-8 pr-2.5 py-1 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-8 pr-2.5 py-1 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   autoFocus
                 />
               </div>
@@ -193,10 +193,10 @@ export function TopNavBrandSelector({
                     type="button"
                     onClick={() => selectBrand(b.id)}
                     className={cn(
-                      'flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer',
+                      'flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/20',
                       b.id === activeBrandId
-                        ? 'bg-indigo-600 text-white font-semibold'
-                        : 'text-slate-700 hover:bg-slate-50'
+                        ? 'bg-indigo-600 text-white font-semibold shadow-xs'
+                        : 'text-slate-700 hover:bg-slate-100/80'
                     )}
                   >
                     <span className="truncate">{b.name}</span>

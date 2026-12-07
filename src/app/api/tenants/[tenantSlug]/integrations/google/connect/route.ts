@@ -26,7 +26,19 @@ export async function GET(
 
     AuthorizationService.assertCan(authorizedContext, Action.INTEGRATION_CONNECT);
 
-    const returnUrl = request.nextUrl.searchParams.get('returnUrl') || `/client/${tenant.slug}/integrations`;
+    const rawReturnUrl = request.nextUrl.searchParams.get('returnUrl');
+    let returnUrl = `/client/${tenant.slug}/integrations`;
+    if (rawReturnUrl) {
+      const trimmed = rawReturnUrl.trim();
+      if (
+        trimmed.startsWith('/') &&
+        !trimmed.startsWith('//') &&
+        (trimmed.startsWith(`/client/${tenant.slug}`) || trimmed.startsWith('/dashboard') || trimmed === '/')
+      ) {
+        returnUrl = trimmed;
+      }
+    }
+
     const authorizationUrl = GoogleOAuthService.getAuthorizationUrl(
       tenant.id,
       user.id,

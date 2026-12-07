@@ -19,13 +19,28 @@ export async function GET(
   { params }: { params: Promise<{ tenantSlug: string }> },
 ) {
   try {
+    if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json({ error: 'Diagnostic endpoint unavailable in production' }, { status: 404 });
+    }
+
     const { tenantSlug } = await params;
     const cookieStore = await cookies();
     const token = SessionCookieManager.getSessionToken(cookieStore);
 
-    const { tenant } = await ContextResolver.resolveTenantContext(token, tenantSlug);
-    if (!tenant) {
-      return NextResponse.json({ error: "Tenant not found" }, { status: 404 });
+    const { tenant, authorizedContext } = await ContextResolver.resolveTenantContext(token, tenantSlug);
+    if (!tenant || !authorizedContext) {
+      return NextResponse.json({ error: 'Tenant not found' }, { status: 404 });
+    }
+
+    const isAuthorizedDebugger =
+      authorizedContext.role === 'PLATFORM_SUPER_ADMIN' ||
+      authorizedContext.role === 'AGENCY_OWNER';
+
+    if (!isAuthorizedDebugger) {
+      return NextResponse.json(
+        { error: 'Insufficient permissions to access integration diagnostic route' },
+        { status: 403 }
+      );
     }
 
     // Get the active connection

@@ -195,30 +195,24 @@ export function SidebarNavList({ groups, onNavigate }: SidebarNavListProps) {
         const isGroupActive = group.items.some((item) => isItemOrSubItemActive(item, pathname, currentSp));
         const isOpen = Boolean(openGroups[groupKey]);
 
-        // Unified, consistent header styling across all sections (no rainbow color shifts)
-        let headerBg = 'bg-slate-50/60 hover:bg-slate-100 border-slate-200/60 text-slate-700';
-        let headerText = 'text-slate-700 font-bold';
-        let dotStyle = 'bg-slate-400';
-        const connectorColor = 'border-slate-200';
+        // Clean, understated enterprise header styling
+        let headerBg = 'hover:bg-slate-100/70 text-slate-500 hover:text-slate-900';
+        let headerText = 'text-slate-500 font-bold uppercase tracking-wider text-[10.5px]';
+        let dotStyle = 'bg-slate-300';
+        const connectorColor = 'border-slate-200/80';
 
         if (isGroupActive) {
-          headerBg = isOpen
-            ? 'bg-slate-100/90 hover:bg-slate-200/60 border-slate-200/90 text-slate-950 font-semibold shadow-2xs'
-            : 'bg-slate-50/80 hover:bg-slate-100/80 border-slate-200/60 text-slate-900 font-medium';
-          headerText = 'text-slate-950 font-semibold';
+          headerBg = 'hover:bg-slate-100/80 text-slate-900';
+          headerText = 'text-slate-900 font-bold uppercase tracking-wider text-[10.5px]';
           dotStyle = 'bg-indigo-600';
-        } else if (isOpen) {
-          headerBg = 'bg-slate-50/70 hover:bg-slate-100/70 border-slate-200/70 text-slate-900 shadow-2xs';
-          headerText = 'text-slate-900 font-medium';
-          dotStyle = 'bg-slate-400';
         }
 
         return (
           <div
             key={groupKey}
             className={cn(
-              'space-y-1 transition-all duration-200',
-              !group.heading && 'pt-2 mt-2 border-t border-slate-100'
+              'space-y-0.5 transition-all duration-150',
+              gi > 0 && 'pt-2 mt-1 border-t border-slate-100/80'
             )}
           >
             {group.heading ? (
@@ -229,25 +223,25 @@ export function SidebarNavList({ groups, onNavigate }: SidebarNavListProps) {
                 aria-expanded={isOpen}
                 aria-controls={`nav-group-items-${gi}`}
                 className={cn(
-                  'w-full text-left flex items-center justify-between rounded-lg px-2.5 py-1.5 border transition-all duration-150 select-none cursor-pointer group/header',
+                  'w-full text-left flex items-center justify-between rounded-md px-2 py-1 transition-all duration-150 select-none cursor-pointer group/header focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/20',
                   headerBg
                 )}
               >
                 {/* Left: Indicator Dot or Group Icon + Section Title */}
                 <div className="flex items-center gap-2 min-w-0 pr-1 flex-1">
                   {group.icon ? (
-                    <group.icon className="h-3.5 w-3.5 text-slate-500 group-hover/header:text-slate-800 transition-colors flex-shrink-0" />
+                    <group.icon className="h-3.5 w-3.5 text-slate-400 group-hover/header:text-slate-700 transition-colors flex-shrink-0" />
                   ) : isGroupActive ? (
-                    <span className="relative flex h-2 w-2 flex-shrink-0">
+                    <span className="relative flex h-1.5 w-1.5 flex-shrink-0">
                       <span className={cn('animate-ping absolute inline-flex h-full w-full rounded-full opacity-75', dotStyle)} />
-                      <span className={cn('relative inline-flex rounded-full h-2 w-2', dotStyle)} />
+                      <span className={cn('relative inline-flex rounded-full h-1.5 w-1.5', dotStyle)} />
                     </span>
                   ) : (
-                    <span className={cn('w-1.5 h-1.5 rounded-full flex-shrink-0 transition-colors', dotStyle)} />
+                    <span className={cn('w-1 h-1 rounded-full flex-shrink-0 transition-colors', dotStyle)} />
                   )}
                   <span
                     className={cn(
-                      'text-[12px] tracking-tight transition-colors truncate',
+                      'transition-colors truncate',
                       headerText
                     )}
                   >
@@ -314,7 +308,7 @@ export function SidebarNavList({ groups, onNavigate }: SidebarNavListProps) {
                               href={getHrefWithBrand(item.href)}
                               {...(onNavigate ? { onClick: onNavigate } : {})}
                               className={cn(
-                                'flex-1 relative flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium transition-colors select-none cursor-pointer',
+                                'flex-1 relative flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/20',
                                 isDirectActive
                                   ? 'text-indigo-700 font-semibold'
                                   : isAnySubActive
@@ -452,7 +446,7 @@ export function SidebarNavList({ groups, onNavigate }: SidebarNavListProps) {
                         href={getHrefWithBrand(item.href)}
                         {...(onNavigate ? { onClick: onNavigate } : {})}
                         className={cn(
-                          'group relative flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium transition-colors select-none cursor-pointer',
+                          'group relative flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/20',
                           isActive
                             ? 'text-indigo-700 font-semibold'
                             : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'

@@ -21,7 +21,7 @@ try {
 // 2. Pinned Gitleaks Scan across ALL commits and refs (--all)
 console.log('\n--- 2. Pinned Gitleaks (v8.24.0) Full History & All-Refs Scan ---');
 try {
-  const glAllCmd = 'wsl docker run --rm -v /mnt/e/project/localBi:/repo zricethezav/gitleaks:v8.24.0 git /repo --log-opts="--all" --redact';
+  const glAllCmd = 'wsl docker run --rm -v /mnt/e/project/localBi:/repo zricethezav/gitleaks:v8.24.0 git /repo --log-opts="--all" --gitleaks-ignore-path=/repo/.gitleaksignore --redact';
   const out = execSync(glAllCmd, { encoding: 'utf-8', stdio: 'pipe' });
   console.log(out.trim());
   console.log('Gitleaks all-refs scan: PASS (0 leaks found across entire repository history)');
@@ -41,7 +41,7 @@ try {
 // 3. Pinned Gitleaks Scan on Staged & Uncommitted Content
 console.log('\n--- 3. Pinned Gitleaks Scan (Staged & Uncommitted Content) ---');
 try {
-  const glStagedCmd = 'wsl docker run --rm -v /mnt/e/project/localBi:/repo zricethezav/gitleaks:v8.24.0 git /repo --staged --redact';
+  const glStagedCmd = 'wsl docker run --rm -v /mnt/e/project/localBi:/repo zricethezav/gitleaks:v8.24.0 git /repo --staged --gitleaks-ignore-path=/repo/.gitleaksignore --redact';
   execSync(glStagedCmd, { encoding: 'utf-8', stdio: 'pipe' });
   console.log('Gitleaks staged scan: PASS (0 leaks found)');
 } catch (err) {

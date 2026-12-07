@@ -1,0 +1,66 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Typecheck, Lint, Test & Build Gates
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      APP_NAME: localbi
+      APP_DOMAIN: localhost:3000
+      APP_URL: http://localhost:3000
+      PORT: 3000
+      DATABASE_URL: postgresql://localbi_app:dummy_app_password@127.0.0.1:5432/localbi?schema=public
+      DIRECT_URL: postgresql://localbi_migrator:dummy_migrator_password@127.0.0.1:5432/localbi?schema=public
+      MIGRATOR_DATABASE_URL: postgresql://localbi_migrator:dummy_migrator_password@127.0.0.1:5432/localbi?schema=public
+      REDIS_QUEUE_URL: redis://127.0.0.1:6379/0
+      REDIS_CACHE_URL: redis://127.0.0.1:6379/1
+      SESSION_SECRET: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      ENCRYPTION_MASTER_KEY: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      ENCRYPTION_KEY_ID: key-ci-v1
+      ENABLE_GBP_SYNC: 'false'
+      ENABLE_REGISTRATION: 'true'
+      LOG_LEVEL: warn
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Pinned Dependencies (Clean Install)
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Gate 1: Strict TypeScript Type Check
+        run: npm run typecheck
+
+      - name: Gate 2: ESLint Code Quality
+        run: npm run lint
+
+      - name: Gate 3: Unit Tests
+        run: npm run test:unit
+
+      - name: Gate 4: Security & Cross-Tenant Boundary Tests
+        run: npx vitest run tests/security/
+
+      - name: Gate 5: Production Application Build
+        run: npm run build
+        env:
+          NODE_ENV: production

@@ -1,0 +1,5 @@
+# Gitleaks ignore file
+# False positive test fixture strings in historical test commits
+df2c4a489896f98641003f0bfb4203cd1d940724:tests/unit/email-service.test.ts:generic-api-key:118
+dd7ed898bc4079af17b70bc103b5fcebc9903b8b:tests/phase9-telephony-attribution.test.ts:generic-api-key:29
+431d28fa3eddc6531fcefbe7bb3c6214756b0d6c:tests/phase5-lead-attribution.test.ts:generic-api-key:198

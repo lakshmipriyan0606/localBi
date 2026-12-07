@@ -168,8 +168,11 @@ export class ResourceMappingService {
           internalType: 'LOCATION',
           internalId: internalLocationId,
           resourceId: extRes.id,
+          brandId: internalLoc.brandId,
         },
-        update: {},
+        update: {
+          brandId: internalLoc.brandId,
+        },
       });
 
       logger.info(
@@ -308,8 +311,11 @@ export class ResourceMappingService {
               internalType: 'LOCATION',
               internalId: loc.id,
               resourceId: bestCandidate.res.id,
+              brandId: loc.brandId,
             },
-            update: {},
+            update: {
+              brandId: loc.brandId,
+            },
           });
 
           newlyMapped.push({
@@ -414,9 +420,25 @@ export class ResourceMappingService {
           internalType: 'BRAND',
           internalId: internalBrandId,
           resourceId: extRes.id,
+          brandId: internalBrandId,
         },
-        update: {},
+        update: {
+          brandId: internalBrandId,
+        },
       });
+
+      // Invalidate relevant Redis caches for GSC
+      try {
+        const redis = getRedisClient();
+        if (redis) {
+          const keys = await redis.keys(`gsc:overview:${tenantId}:*`);
+          if (keys.length > 0) {
+            await redis.del(...keys);
+          }
+        }
+      } catch {
+        // Redis optional
+      }
 
       // 4. Upsert GscProperty record for reporting
       const propertyUrl = extRes.externalResourceId;
@@ -523,6 +545,16 @@ export class ResourceMappingService {
         },
       });
 
+      const targetBrandId =
+        internalType === 'BRAND'
+          ? internalId
+          : (
+              await tx.location.findUnique({
+                where: { id: internalId },
+                select: { brandId: true },
+              })
+            )?.brandId || null;
+
       // 4. Upsert internal resource mapping
       const mapping = await tx.internalResourceMapping.upsert({
         where: {
@@ -538,14 +570,30 @@ export class ResourceMappingService {
           internalType,
           internalId,
           resourceId: extRes.id,
+          brandId: targetBrandId,
         },
-        update: {},
+        update: {
+          brandId: targetBrandId,
+        },
       });
 
       logger.info(
         { tenantId, internalId, internalType, externalResourceId: extRes.externalResourceId, resourceName: extRes.resourceName },
         'Mapped GA4 Property to internal entity'
       );
+
+      // Invalidate relevant Redis caches for GA4
+      try {
+        const redis = getRedisClient();
+        if (redis) {
+          const keys = await redis.keys(`ga4:report:${tenantId}:*`);
+          if (keys.length > 0) {
+            await redis.del(...keys);
+          }
+        }
+      } catch {
+        // Redis optional
+      }
 
       return mapping;
     });
@@ -890,6 +938,15 @@ export class ResourceMappingService {
             const keys = await redis.keys(`ga4:report:${tenantId}:*:${mapping.internalId}:*`);
             if (keys.length > 0) {
               await redis.del(...keys);
+            }
+          } else if (mapping.internalType === 'BRAND') {
+            const ga4Keys = await redis.keys(`ga4:report:${tenantId}:*`);
+            if (ga4Keys.length > 0) {
+              await redis.del(...ga4Keys);
+            }
+            const gscKeys = await redis.keys(`gsc:overview:${tenantId}:*`);
+            if (gscKeys.length > 0) {
+              await redis.del(...gscKeys);
             }
           }
         }

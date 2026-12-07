@@ -60,13 +60,12 @@ export default function TenantVisitorsPage({
 
   // Close modal on Escape
   useEffect(() => {
+    if (!selectedVisitorForStitch) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedVisitorForStitch(null);
     };
-    if (selectedVisitorForStitch) {
-      window.addEventListener('keydown', handleKeyDown);
-      return () => window.removeEventListener('keydown', handleKeyDown);
-    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedVisitorForStitch]);
 
   const fetchVisitors = async () => {

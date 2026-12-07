@@ -6,6 +6,8 @@ import { getRedisClient } from '@/shared/database/redis-client';
 import { TenantContextService } from '@/shared/database/tenant-context';
 import { Prisma } from '@prisma/client';
 import { AnalyticsUrlNormalizer } from './url-normalizer';
+import { AuthorizedContext, AuthorizationService } from '@/shared/authorization/policy';
+import { AppError, createValidationError, createResourceNotFoundError } from '@/shared/errors';
 export type Ga4ReportStatus =
   | 'ready'
   | 'empty'
@@ -262,10 +264,15 @@ export class Ga4AnalyticsService {
     startDate?: string | undefined;
     endDate?: string | undefined;
     days?: number | undefined;
+    context?: AuthorizedContext | undefined;
   }): Promise<Ga4RealPropertyData> {
-    const { tenantSlug, brandId } = params;
+    const { tenantSlug, brandId, context } = params;
     if (!brandId) {
       return this.getEmptyGa4Data(tenantSlug, '', '', 'not_configured', 'brandId required for compare mode');
+    }
+
+    if (context) {
+      AuthorizationService.assertBrandAccess(context, brandId);
     }
 
     const tenant = await prisma.tenant.findUnique({
@@ -317,6 +324,7 @@ export class Ga4AnalyticsService {
       startDate?: string | undefined;
       endDate?: string | undefined;
       days?: number | undefined;
+      context?: AuthorizedContext | undefined;
     },
     options?: {
       brandId?: string | undefined;
@@ -326,16 +334,19 @@ export class Ga4AnalyticsService {
       startDate?: string | undefined;
       endDate?: string | undefined;
       days?: number | undefined;
-    }
+      context?: AuthorizedContext | undefined;
+    },
+    authorizedContext?: AuthorizedContext
   ): Promise<Ga4RealPropertyData> {
     const params = typeof input === 'string'
       ? { tenantSlug: input, ...(options || {}) }
       : { ...input, ...(options || {}) };
     const { tenantSlug, brandId, locationId, webSurfaceId, mode } = params;
+    const context = authorizedContext || (typeof input === 'object' ? input.context : undefined) || options?.context;
 
     // Handle COMPARE mode
     if (mode === 'COMPARE' && brandId) {
-      return this.getCompareGa4Data(params);
+      return this.getCompareGa4Data({ ...params, context });
     }
 
     // Default to last 30 days if not specified
@@ -361,10 +372,42 @@ export class Ga4AnalyticsService {
         return Ga4AnalyticsService.getEmptyGa4Data(tenantSlug, '', '', 'not_configured', 'Tenant not found');
       }
 
+      if (context) {
+        if (context.tenantId !== tenant.id) {
+          throw createValidationError('Tenant context mismatch', { tenantId: tenant.id, contextTenantId: context.tenantId });
+        }
+        if (brandId) {
+          AuthorizationService.assertBrandAccess(context, brandId);
+        }
+        if (locationId) {
+          AuthorizationService.assertLocationAccess(context, locationId);
+        }
+      }
+
       const resContext = await TenantContextService.withTenantContext(
         prisma,
         tenant.id,
         async (tx: Prisma.TransactionClient) => {
+          if (brandId) {
+            const brandExists = await tx.brand.findFirst({
+              where: { tenantId: tenant.id, id: brandId },
+              select: { id: true },
+            });
+            if (!brandExists) {
+              throw createResourceNotFoundError('Brand', brandId);
+            }
+          }
+
+          if (locationId) {
+            const locationExists = await tx.location.findFirst({
+              where: { tenantId: tenant.id, id: locationId },
+              select: { id: true },
+            });
+            if (!locationExists) {
+              throw createResourceNotFoundError('Location', locationId);
+            }
+          }
+
           let targetSurface = null;
 
           if (webSurfaceId) {
@@ -372,6 +415,19 @@ export class Ga4AnalyticsService {
               where: { tenantId: tenant.id, id: webSurfaceId },
               include: { domains: true },
             });
+            if (!targetSurface) {
+              throw createResourceNotFoundError('WebSurface', webSurfaceId);
+            }
+            if (brandId && targetSurface.brandId !== brandId) {
+              throw createValidationError('WebSurface does not belong to the requested brand', {
+                webSurfaceId,
+                brandId,
+                surfaceBrandId: targetSurface.brandId,
+              });
+            }
+            if (context) {
+              AuthorizationService.assertBrandAccess(context, targetSurface.brandId);
+            }
           } else if (brandId) {
             // LocalBi dashboard product requirement: default to LOCALBI surface
             const targetType = mode === 'ORIGINAL' ? 'ORIGINAL' : 'LOCALBI';
@@ -921,6 +977,9 @@ export class Ga4AnalyticsService {
 
       return result;
     } catch (err: unknown) {
+      if (err instanceof AppError) {
+        throw err;
+      }
       const errorMsg = err instanceof Error ? err.message : String(err);
       const errorCode = (err as any)?.code || 'GA4_REPORT_FAILED';
       logger.error({ err, tenantSlug, errorCode }, 'GA4 live API report execution failed');

@@ -14,6 +14,7 @@ import {
 } from "@/shared/errors";
 import { GoogleApiClient } from "@/modules/integrations/google/google-api-client";
 import { GoogleOAuthService } from "@/modules/integrations/google/google-oauth-service";
+import { logger } from "@/shared/observability/logger";
 
 export async function GET(
   _request: NextRequest,
@@ -179,27 +180,15 @@ export async function POST(
           });
           
           isVerified = isVerifiedMatch;
-
-          // Write debug info to a file we can inspect
-          const fs = require('fs');
-          fs.writeFileSync('gsc-debug.log', JSON.stringify({
-            timestamp: new Date().toISOString(),
+          logger.debug({
             normalizedUrl,
             hostname,
             baseHostname,
-            gscSitesFound: gscSites.map(s => s.externalResourceId),
-            isVerifiedMatch
-          }, null, 2) + '\n', { flag: 'a' });
-
-        } catch (error: any) {
-          const fs = require('fs');
-          fs.writeFileSync('gsc-debug.log', JSON.stringify({
-            timestamp: new Date().toISOString(),
-            error: error.message || String(error),
-            stack: error.stack
-          }, null, 2) + '\n', { flag: 'a' });
-          
-          console.error("GSC Verification Error:", error);
+            gscSitesFound: gscSites.map((s) => s.externalResourceId),
+            isVerifiedMatch,
+          }, 'GSC resource verification evaluated');
+        } catch (error: unknown) {
+          logger.warn({ error: (error as Error).message }, 'GSC manual verification check failed');
           isVerified = false;
         }
       }

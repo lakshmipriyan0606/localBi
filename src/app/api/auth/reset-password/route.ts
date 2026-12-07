@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PasswordResetService } from '../../../../modules/auth/password-reset';
+import { RateLimiterService } from '../../../../modules/auth/rate-limiter';
 import { AppError } from '../../../../shared/errors';
 
 export async function POST(request: NextRequest) {
@@ -19,6 +20,23 @@ export async function POST(request: NextRequest) {
       request.headers.get('x-real-ip') ||
       '127.0.0.1';
     const userAgent = request.headers.get('user-agent') || 'Unknown';
+
+    const sanitizedIp = RateLimiterService.sanitizeIpKey(ipAddress);
+    const rateLimit = await RateLimiterService.checkRateLimit(
+      `ratelimit:password_reset_confirm:ip:${sanitizedIp}`,
+      5,
+      900,
+      'fail-open'
+    );
+
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: { code: 'RATE_LIMITED', message: 'Too many password reset attempts. Please try again later.' } },
+        { status: 429, headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) } }
+      );
+    }
+
+    await RateLimiterService.recordAttempt(`ratelimit:password_reset_confirm:ip:${sanitizedIp}`, 900);
 
     await PasswordResetService.resetPassword(token, newPassword, { ipAddress, userAgent });
 

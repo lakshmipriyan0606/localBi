@@ -6,27 +6,7 @@ import { SessionCookieManager } from '@/modules/auth/cookies';
 import { handleRouteError } from '@/shared/errors';
 import { logger } from '@/shared/observability/logger';
 
-// Lightweight server-side rate limiter (5 registrations per IP per 15 min)
-const registrationAttempts = new Map<string, { count: number; resetAt: number }>();
-const RATE_LIMIT_WINDOW_MS  = 15 * 60 * 1000; // 15 minutes
-const RATE_LIMIT_MAX        = 5;
-
-function checkRegistrationRateLimit(ip: string): boolean {
-  const now = Date.now();
-  const entry = registrationAttempts.get(ip);
-
-  if (!entry || now > entry.resetAt) {
-    registrationAttempts.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return true;
-  }
-
-  if (entry.count >= RATE_LIMIT_MAX) {
-    return false;
-  }
-
-  entry.count += 1;
-  return true;
-}
+import { RateLimiterService } from '@/modules/auth/rate-limiter';
 
 export async function POST(request: NextRequest) {
   const headerStore = await headers();
@@ -35,12 +15,22 @@ export async function POST(request: NextRequest) {
     headerStore.get('x-real-ip') ||
     '127.0.0.1';
 
-  if (!checkRegistrationRateLimit(ip)) {
+  const sanitizedIp = RateLimiterService.sanitizeIpKey(ip);
+  const rateLimit = await RateLimiterService.checkRateLimit(
+    `ratelimit:register:ip:${sanitizedIp}`,
+    5,
+    900,
+    'fail-open'
+  );
+
+  if (!rateLimit.allowed) {
     return NextResponse.json(
       { success: false, error: 'Too many registration attempts. Please wait 15 minutes and try again.' },
-      { status: 429 }
+      { status: 429, headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) } }
     );
   }
+
+  await RateLimiterService.recordAttempt(`ratelimit:register:ip:${sanitizedIp}`, 900);
 
   try {
     const body = await request.json();
