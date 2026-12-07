@@ -7,7 +7,7 @@ import { TenantContextService } from '@/shared/database/tenant-context';
 import { Prisma } from '@prisma/client';
 import { AnalyticsUrlNormalizer } from './url-normalizer';
 import { AuthorizedContext, AuthorizationService } from '@/shared/authorization/policy';
-import { AppError, createValidationError, createResourceNotFoundError } from '@/shared/errors';
+import { AppError, ErrorCode, createValidationError, createResourceNotFoundError } from '@/shared/errors';
 export type Ga4ReportStatus =
   | 'ready'
   | 'empty'
@@ -977,6 +977,25 @@ export class Ga4AnalyticsService {
 
       return result;
     } catch (err: unknown) {
+      if (
+        err instanceof AppError &&
+        (err.code === ErrorCode.GOOGLE_AUTH_REVOKED || err.code === ErrorCode.GOOGLE_AUTH_REQUIRED)
+      ) {
+        logger.warn({ err, tenantSlug, errorCode: err.code }, 'GA4 OAuth token invalid or revoked');
+        return Ga4AnalyticsService.getEmptyGa4Data(
+          tenantSlug,
+          cleanPropertyId || ga4Resource?.externalResourceId || '',
+          ga4Resource?.resourceName || '',
+          'permission_required',
+          err.message,
+          'GA4_AUTH_REQUIRED',
+          {
+            webSurfaceId: resolvedSurface?.id,
+            webSurfaceType: resolvedSurface?.type,
+            hostnameFilter: cleanHostname,
+          }
+        );
+      }
       if (err instanceof AppError) {
         throw err;
       }

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { getConfig } from '@/shared/config';
 import { CryptoEnvelopeService } from '@/shared/crypto/envelope';
-import { createValidationError } from '@/shared/errors';
+import { AppError, ErrorCode, createValidationError } from '@/shared/errors';
 import { logger } from '@/shared/observability/logger';
 import { getRedisClient } from '@/shared/database/redis-client';
 import { prisma } from '@/shared/database/client';
@@ -433,8 +433,66 @@ export class GoogleOAuthService {
 
         if (!response.ok) {
           const errorText = await response.text();
-          logger.error({ status: response.status, connectionId }, 'Google token refresh failed');
-          throw new Error(`Token refresh failed: ${errorText}`);
+          let oauthError = '';
+          let errorDescription = '';
+          try {
+            const parsed = JSON.parse(errorText) as { error?: unknown; error_description?: unknown };
+            oauthError = typeof parsed?.error === 'string' ? parsed.error : '';
+            errorDescription = typeof parsed?.error_description === 'string' ? parsed.error_description : '';
+          } catch {
+            // Non-JSON response body from Google OAuth endpoint
+          }
+
+          logger.error(
+            { status: response.status, connectionId, tenantId, oauthError, errorDescription },
+            'Google token refresh failed'
+          );
+
+          const isRevokedOrExpired =
+            oauthError === 'invalid_grant' ||
+            oauthError === 'invalid_token' ||
+            response.status === 401 ||
+            (response.status === 400 && errorText.includes('invalid_grant'));
+
+          if (isRevokedOrExpired) {
+            await this.invalidateTokenCache(connectionId);
+
+            try {
+              await TenantContextService.withTenantContext(prisma, tenantId, async (tx) => {
+                await tx.integrationConnection.updateMany({
+                  where: { id: connectionId, tenantId, status: 'ACTIVE' },
+                  data: { status: 'EXPIRED' },
+                });
+              });
+            } catch (dbErr) {
+              logger.warn({ dbErr, connectionId, tenantId }, 'Failed to mark expired Google connection in DB');
+            }
+
+            throw new AppError({
+              code: ErrorCode.GOOGLE_AUTH_REVOKED,
+              message:
+                'Your Google authorization has expired or been revoked. Please reconnect your Google account.',
+              statusCode: 401,
+              isOperational: true,
+              details: {
+                connectionId,
+                oauthError: oauthError || 'invalid_grant',
+                requiresReauth: true,
+              },
+            });
+          }
+
+          throw new AppError({
+            code: ErrorCode.GOOGLE_AUTH_REQUIRED,
+            message: `Google token refresh failed (${response.status}${oauthError ? `: ${oauthError}` : ''}). Please try reconnecting your Google account.`,
+            statusCode: response.status >= 400 && response.status < 500 ? 401 : 502,
+            isOperational: true,
+            details: {
+              connectionId,
+              oauthError: oauthError || undefined,
+              requiresReauth: response.status >= 400 && response.status < 500,
+            },
+          });
         }
 
         const data = await response.json();

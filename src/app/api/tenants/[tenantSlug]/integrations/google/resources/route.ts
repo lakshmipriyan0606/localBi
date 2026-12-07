@@ -8,6 +8,8 @@ import { ResourceMappingService } from "@/modules/integrations/resource-mapping-
 import { prisma } from "@/shared/database/client";
 import { TenantContextService } from "@/shared/database/tenant-context";
 import {
+  AppError,
+  ErrorCode,
   handleRouteError,
   createResourceNotFoundError,
   createValidationError,
@@ -113,6 +115,28 @@ export async function POST(
     );
 
     if (!connection) {
+      const expiredConn = await TenantContextService.withTenantContext(
+        prisma,
+        tenant.id,
+        async (tx) =>
+          tx.integrationConnection.findFirst({
+            where: { tenantId: tenant.id, status: "EXPIRED" },
+            orderBy: { updatedAt: "desc" },
+          }),
+      );
+      if (expiredConn) {
+        throw new AppError({
+          code: ErrorCode.GOOGLE_AUTH_REVOKED,
+          message:
+            "Your Google authorization has expired or been revoked. Please reconnect your Google account.",
+          statusCode: 401,
+          isOperational: true,
+          details: {
+            connectionId: expiredConn.id,
+            requiresReauth: true,
+          },
+        });
+      }
       throw createResourceNotFoundError(
         "IntegrationConnection",
         connectionId || "active",

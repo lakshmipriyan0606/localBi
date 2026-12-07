@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { browserClient } from '@/lib/http/browser-client';
 import { notify } from '@/lib/notify';
 import { BrandCreateDialog } from '@/features/brands/components/brand-create-dialog';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, AlertTriangle, RefreshCw } from 'lucide-react';
 
 import { GoogleIntegrationStepper, IntegrationWizardStep } from './google-integration-stepper';
 import { ConnectGoogleStep } from './steps/connect-google-step';
@@ -29,6 +29,12 @@ export interface IntegrationsManagerProps {
       grantedScopes?: string[] | undefined;
       createdAt: string;
       lastUsedAt: string | null;
+    }>;
+    expiredConnections?: Array<{
+      id: string;
+      provider: string;
+      externalEmail: string;
+      status: string;
     }>;
     externalResources: Array<{
       id: string;
@@ -72,9 +78,27 @@ export function IntegrationsManager({
 }: IntegrationsManagerProps) {
   const router = useRouter();
 
-  // Active connection
+  // Active / expired connection
   const activeConnection = initialState.connections[0];
-  const isAuthorized = Boolean(activeConnection);
+  const expiredConnection = initialState.expiredConnections?.[0];
+  const [isConnectionExpired, setIsConnectionExpired] = useState(false);
+  const [authExpiredError, setAuthExpiredError] = useState<string | null>(null);
+  const isAuthorized = Boolean(activeConnection) && !isConnectionExpired;
+
+  const isGoogleReauthError = (err: unknown): boolean => {
+    if (!err || typeof err !== 'object') return false;
+    const errObj = err as { code?: string; status?: number; message?: string };
+    if (
+      errObj.code === 'GOOGLE_AUTH_REVOKED' ||
+      errObj.code === 'GOOGLE_AUTH_REQUIRED' ||
+      errObj.code === 'GBP_CONNECTION_REVOKED' ||
+      errObj.status === 401
+    ) {
+      return true;
+    }
+    const msg = (errObj.message || '').toLowerCase();
+    return msg.includes('invalid_grant') || msg.includes('token refresh failed');
+  };
 
   // Dynamic external resources state (updates immediately on refresh or manual additions)
   const [externalResources, setExternalResources] = useState(initialState.externalResources);
@@ -238,7 +262,16 @@ export function IntegrationsManager({
         notify.success('All Google resources refreshed successfully.');
       }
     } catch (err: unknown) {
-      notify.error((err as Error).message || 'Failed to refresh Google resources');
+      const msg = (err as Error).message || 'Failed to refresh Google resources';
+      if (isGoogleReauthError(err)) {
+        const reauthMsg =
+          'Your Google authorization has expired or been revoked. Please reconnect your Google account.';
+        setIsConnectionExpired(true);
+        setAuthExpiredError(reauthMsg);
+        notify.error(reauthMsg);
+      } else {
+        notify.error(msg);
+      }
     } finally {
       setIsRefreshing(false);
     }
@@ -325,6 +358,15 @@ export function IntegrationsManager({
           }
         }
       } catch (discErr) {
+        if (isGoogleReauthError(discErr)) {
+          const reauthMsg =
+            'Your Google authorization has expired or been revoked. Please reconnect your Google account.';
+          setIsConnectionExpired(true);
+          setAuthExpiredError(reauthMsg);
+          notify.error(reauthMsg);
+          setIsSyncing(false);
+          return;
+        }
         // If discovery check has a transient warning, proceed with existing mappings sync
         console.warn('Pre-sync discovery check warning:', discErr);
       }
@@ -418,7 +460,16 @@ export function IntegrationsManager({
       notify.success('Google connections updated! Background sync has started.');
       router.refresh();
     } catch (err: unknown) {
-      notify.error((err as Error).message || 'Failed to connect and start sync');
+      const msg = (err as Error).message || 'Failed to connect and start sync';
+      if (isGoogleReauthError(err)) {
+        const reauthMsg =
+          'Your Google authorization has expired or been revoked. Please reconnect your Google account.';
+        setIsConnectionExpired(true);
+        setAuthExpiredError(reauthMsg);
+        notify.error(reauthMsg);
+      } else {
+        notify.error(msg);
+      }
     } finally {
       setIsSyncing(false);
     }
@@ -454,6 +505,27 @@ export function IntegrationsManager({
         canNavigate={isAuthorized}
       />
 
+      {/* Expired / Revoked Google Authorization Banner on Steps 2 & 3 */}
+      {authExpiredError && activeStep !== 1 && (
+        <div className="max-w-5xl mx-auto mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-300 shadow-xs text-amber-950">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="space-y-0.5 text-xs">
+              <p className="font-bold text-amber-900">Google Authorization Expired</p>
+              <p className="text-amber-800">{authExpiredError}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleConnect}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#3B49DF] hover:bg-indigo-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer shrink-0"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Reconnect Google Account</span>
+          </button>
+        </div>
+      )}
+
       {/* Main Step Body */}
       <div>
         {activeStep === 1 && (
@@ -461,6 +533,12 @@ export function IntegrationsManager({
             brandName={initialState.brands[0]?.name || 'LocalBi'}
             isAuthorized={isAuthorized}
             activeConnectionEmail={activeConnection?.externalEmail || ''}
+            expiredEmail={
+              isConnectionExpired
+                ? activeConnection?.externalEmail || expiredConnection?.externalEmail
+                : expiredConnection?.externalEmail
+            }
+            authError={authExpiredError}
             onConnect={handleConnect}
             onContinue={() => setActiveStep(2)}
             onChangeAccount={() => setShowDisconnectModal(true)}

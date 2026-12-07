@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Check, ArrowRight } from 'lucide-react';
+import { Check, ArrowRight, AlertTriangle, RefreshCw } from 'lucide-react';
 import { GoogleProductIcon } from '../google-product-icon';
 import { Button } from '@/components/ui/button';
 
@@ -9,6 +9,8 @@ interface ConnectGoogleStepProps {
   brandName: string;
   isAuthorized: boolean;
   activeConnectionEmail?: string;
+  expiredEmail?: string;
+  authError?: string | null;
   onConnect: () => void;
   onContinue: () => void;
   onChangeAccount: () => void;
@@ -17,6 +19,8 @@ interface ConnectGoogleStepProps {
 export function ConnectGoogleStep({
   isAuthorized,
   activeConnectionEmail,
+  expiredEmail,
+  authError,
   onConnect,
   onContinue,
   onChangeAccount,
@@ -68,6 +72,29 @@ export function ConnectGoogleStep({
             className="shrink-0 text-xs font-semibold text-slate-700 border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 rounded-xl shadow-2xs cursor-pointer self-start sm:self-center"
           >
             Change Account
+          </Button>
+        </div>
+      ) : expiredEmail || authError ? (
+        <div className="bg-white rounded-2xl border border-amber-300 p-6 sm:p-8 shadow-xs text-center space-y-4">
+          <div className="mx-auto w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
+            <AlertTriangle className="w-6 h-6" />
+          </div>
+          <div className="space-y-1.5 max-w-md mx-auto">
+            <h3 className="text-base font-bold text-slate-900">
+              Google Authorization Expired
+            </h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              {authError ||
+                `Your Google authorization${expiredEmail ? ` for ${expiredEmail}` : ''} has expired or been revoked. Reconnect your Google account to resume discovering resources and syncing data. Your existing brand mappings are preserved.`}
+            </p>
+          </div>
+          <Button
+            type="button"
+            onClick={onConnect}
+            className="bg-[#3B49DF] hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-xl shadow-xs transition-colors cursor-pointer gap-2"
+          >
+            <RefreshCw className="w-4 h-4" />
+            Reconnect Google Account
           </Button>
         </div>
       ) : (

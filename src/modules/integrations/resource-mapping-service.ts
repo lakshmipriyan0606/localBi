@@ -834,67 +834,86 @@ export class ResourceMappingService {
     }
 
     return TenantContextService.withTenantContext(prisma, tenantId, async (tx) => {
-      const [connections, externalResources, internalMappings, brands, locations, webSurfaces] =
-        await Promise.all([
-          tx.integrationConnection.findMany({
-            where: { tenantId, status: 'ACTIVE' },
-            select: {
-              id: true,
-              provider: true,
-              externalEmail: true,
-              grantedScopes: true,
-              createdAt: true,
-              lastUsedAt: true,
+      const [
+        connections,
+        expiredConnections,
+        externalResources,
+        internalMappings,
+        brands,
+        locations,
+        webSurfaces,
+      ] = await Promise.all([
+        tx.integrationConnection.findMany({
+          where: { tenantId, status: 'ACTIVE' },
+          select: {
+            id: true,
+            provider: true,
+            externalEmail: true,
+            grantedScopes: true,
+            createdAt: true,
+            lastUsedAt: true,
+          },
+        }),
+        tx.integrationConnection.findMany({
+          where: { tenantId, status: 'EXPIRED' },
+          select: {
+            id: true,
+            provider: true,
+            externalEmail: true,
+            status: true,
+            updatedAt: true,
+          },
+          orderBy: { updatedAt: 'desc' },
+        }),
+        tx.externalResource.findMany({
+          where: { tenantId },
+          include: {
+            account: {
+              select: { accountName: true, provider: true },
             },
-          }),
-          tx.externalResource.findMany({
-            where: { tenantId },
-            include: {
-              account: {
-                select: { accountName: true, provider: true },
-              },
-              connectionAccess: {
-                where: { tenantId },
-                select: { canAccess: true },
-              },
+            connectionAccess: {
+              where: { tenantId },
+              select: { canAccess: true },
             },
-          }),
-          tx.internalResourceMapping.findMany({
-            where: { tenantId },
-            include: {
-              resource: true,
-            },
-          }),
-          tx.brand.findMany({
-            where: { tenantId, isArchived: false },
-            select: { id: true, name: true, slug: true },
-          }),
-          tx.location.findMany({
-            where: { tenantId, isArchived: false },
-            select: {
-              id: true,
-              brandId: true,
-              name: true,
-              storeCode: true,
-              addressLine1: true,
-              city: true,
-              state: true,
-              postalCode: true,
-              country: true,
-              timezone: true,
-            },
-          }),
-          tx.webSurface.findMany({
-            where: { tenantId },
-            include: {
-              domains: true,
-            },
-            orderBy: { createdAt: 'asc' },
-          }),
-        ]);
+          },
+        }),
+        tx.internalResourceMapping.findMany({
+          where: { tenantId },
+          include: {
+            resource: true,
+          },
+        }),
+        tx.brand.findMany({
+          where: { tenantId, isArchived: false },
+          select: { id: true, name: true, slug: true },
+        }),
+        tx.location.findMany({
+          where: { tenantId, isArchived: false },
+          select: {
+            id: true,
+            brandId: true,
+            name: true,
+            storeCode: true,
+            addressLine1: true,
+            city: true,
+            state: true,
+            postalCode: true,
+            country: true,
+            timezone: true,
+          },
+        }),
+        tx.webSurface.findMany({
+          where: { tenantId },
+          include: {
+            domains: true,
+          },
+          orderBy: { createdAt: 'asc' },
+        }),
+      ]);
 
       return {
         connections,
+        expiredConnections,
         externalResources,
         internalMappings,
         brands,

@@ -106,6 +106,12 @@ export default async function TenantIntegrationsPage({
             createdAt: c.createdAt.toISOString(),
             lastUsedAt: c.lastUsedAt ? c.lastUsedAt.toISOString() : null,
           })),
+          expiredConnections: mappingState.expiredConnections.map((c) => ({
+            id: c.id,
+            provider: c.provider,
+            externalEmail: c.externalEmail,
+            status: c.status,
+          })),
           externalResources: deduplicatedResources.map((r) => ({
             id: r.id,
             provider: r.provider,

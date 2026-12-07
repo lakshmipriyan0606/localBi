@@ -327,8 +327,13 @@ export class SyncWorkerService {
 
       return { status: 'SUCCESS', rowsIngested };
     } catch (err: unknown) {
-      const errorMsg = (err as Error).message || 'Unknown ingestion error';
-      logger.error({ tenantId, businessKey, err }, 'Sync ingestion job encountered error');
+      const errObj = err as { code?: string; message?: string };
+      const errorMsg = errObj.message || 'Unknown ingestion error';
+      const errorCode =
+        errObj.code === 'GOOGLE_AUTH_REVOKED' || errObj.code === 'GOOGLE_AUTH_REQUIRED'
+          ? errObj.code
+          : 'INGESTION_FAILED';
+      logger.error({ tenantId, businessKey, err, errorCode }, 'Sync ingestion job encountered error');
 
       await TenantContextService.withTenantContext(prisma, tenantId, async (tx) => {
         await tx.syncRun.update({
@@ -336,7 +341,7 @@ export class SyncWorkerService {
           data: {
             status: 'FAILED',
             completedAt: new Date(),
-            errorCode: 'INGESTION_FAILED',
+            errorCode,
             errorDetails: { message: errorMsg },
           },
         });
@@ -951,6 +956,7 @@ export class SyncWorkerService {
       const errObj = err as { code?: string; message?: string; statusCode?: number };
       const isReAuth =
         errObj.code === 'GBP_CONNECTION_REVOKED' ||
+        errObj.code === 'GOOGLE_AUTH_REVOKED' ||
         errObj.code === 'GOOGLE_AUTH_REQUIRED' ||
         errObj.statusCode === 401 ||
         errObj.statusCode === 403;

@@ -1,8 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import crypto from 'node:crypto';
 import { GoogleOAuthService } from '../src/modules/integrations/google/google-oauth-service';
 import { CryptoEnvelopeService } from '../src/shared/crypto/envelope';
-import { getConfig } from '../src/shared/config';
+import { getConfig, resetConfigForTest } from '../src/shared/config';
+import { AppError, ErrorCode } from '../src/shared/errors';
+import { TenantContextService } from '../src/shared/database/tenant-context';
 
 describe('Google OAuth 2.0 State Security & Token Management', () => {
   const tenantId = '01JB000000000000000000000A';
@@ -179,6 +181,76 @@ describe('Google OAuth 2.0 State Security & Token Management', () => {
     // Subsequent call without forceRefresh returns cached token
     const cachedToken = await GoogleOAuthService.refreshAccessToken(envelopeJson, tenantId, connectionId);
     expect(cachedToken).toBe(firstToken);
+  });
+
+  describe('invalid_grant and revoked refresh token handling', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+      resetConfigForTest({ NODE_ENV: 'test' });
+      GoogleOAuthService.clearCacheForTest();
+    });
+
+    it('throws 401 GOOGLE_AUTH_REVOKED AppError, invalidates cache, and marks connection EXPIRED on invalid_grant', async () => {
+      GoogleOAuthService.clearCacheForTest();
+      resetConfigForTest({
+        NODE_ENV: 'development',
+        GOOGLE_CLIENT_ID: 'real-client-id.apps.googleusercontent.com',
+        GOOGLE_CLIENT_SECRET: 'real-client-secret',
+      });
+
+      const connectionId = 'conn_invalid_grant_test';
+      const envelope = CryptoEnvelopeService.encrypt({
+        plaintext: '1//04real_revoked_refresh_token',
+        tenantId,
+        connectionId,
+      });
+      const envelopeJson = JSON.stringify(envelope);
+
+      const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
+      vi.spyOn(TenantContextService, 'withTenantContext').mockImplementation(
+        async (_prisma, _tid, fn) => {
+          return fn({
+            integrationConnection: { updateMany: updateManyMock },
+          } as unknown as Parameters<typeof fn>[0]);
+        }
+      );
+
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            error: 'invalid_grant',
+            error_description: 'Bad Request',
+          }),
+          {
+            status: 400,
+            headers: { 'Content-Type': 'application/json' },
+          }
+        )
+      );
+
+      let caught: unknown;
+      try {
+        await GoogleOAuthService.refreshAccessToken(envelopeJson, tenantId, connectionId);
+      } catch (err) {
+        caught = err;
+      }
+
+      expect(caught).toBeInstanceOf(AppError);
+      const appErr = caught as AppError;
+      expect(appErr.code).toBe(ErrorCode.GOOGLE_AUTH_REVOKED);
+      expect(appErr.statusCode).toBe(401);
+      expect(appErr.message).toMatch(/expired or been revoked/i);
+      expect(appErr.details).toMatchObject({
+        connectionId,
+        oauthError: 'invalid_grant',
+        requiresReauth: true,
+      });
+
+      expect(updateManyMock).toHaveBeenCalledWith({
+        where: { id: connectionId, tenantId, status: 'ACTIVE' },
+        data: { status: 'EXPIRED' },
+      });
+    });
   });
 });
 
